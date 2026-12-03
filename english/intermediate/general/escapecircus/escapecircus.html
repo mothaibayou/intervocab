@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escaping the Office Circus</title>
+<style>
+
+        body {
+            background-color: #2b2b2b;
+            color: #1a0e00;
+            font-family: Arial, sans-serif;
+            font-size: 17px;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+		
+		
+        .page-container {
+            background-color: #f0e6c8;
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+            box-sizing: border-box;
+            border: 2px solid #a0845a;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border-radius: 4px;
+            transition: max-width 0.25s ease;
+        }
+        .page-container.practice-on {
+            max-width: 700px;
+        }
+        .story-and-bank {
+            display: block;
+        }
+        .page-container.practice-on .story-and-bank {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: stretch;
+        }
+        .page-container.practice-on .story-main {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+        h1 {
+            color: #3a1f00;
+            font-size: 2.2rem;
+            margin-top: 0;
+            margin-bottom: 5px;
+            padding-bottom: 10px;
+        }
+        h2.subtitle {
+            color: #7a4e1a;
+            font-size: 1.2rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #7a4e1a;
+            padding-bottom: 10px;
+            font-weight: normal;
+        }
+        p {
+            line-height: 1.8;
+            margin-bottom: 20px;
+            text-align: justify;
+            color: #1a0e00;
+        }
+        .read-hint {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #5c3a14;
+            font-style: italic;
+            margin: -10px 0 22px;
+            padding: 0 8px;
+        }
+        .page-container.practice-on .read-hint {
+            display: none;
+        }
+        .audio-section {
+            margin-bottom: 30px;
+            background: #f0e6c8;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #a0845a;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+        }
+        .audio-label {
+            font-size: 0.9rem;
+            color: #7a4e1a;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        audio {
+            width: 100%;
+            margin-bottom: 12px;
+        }
+        audio::-webkit-media-controls-panel {
+            background-color: #2e1f0a;
+        }
+        audio::-webkit-media-controls-current-time-display,
+        audio::-webkit-media-controls-time-remaining-display {
+            color: #f0d9a0;
+        }
+        .audio-controls, .speed-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .rewind-btn, .speed-btn, .back-btn, .practice-btn {
+            background: #2e1f0a;
+            color: #f0d9a0;
+            border: 1px solid #7a4e1a;
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .rewind-btn:hover, .speed-btn:hover, .back-btn:hover, .practice-btn:hover {
+            background: #422d12;
+            color: #ffe6b3;
+        }
+        .speed-btn.active {
+            background: #c8a060;
+            color: #2e1f0a;
+            font-weight: bold;
+            border-color: #2e1f0a;
+        }
+        .practice-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .practice-btn.primary {
+            background: #f0e6c8 !important;
+            color: #7a4e1a !important;
+            border: 2px solid #7a4e1a !important;
+            font-weight: bold;
+            font-size: 1.12rem;
+            padding: 11px 24px;
+            box-shadow: none;
+        }
+        .practice-btn.large {
+            font-size: 1.12rem;
+            padding: 11px 24px;
+            font-weight: bold;
+        }
+        .practice-btn.primary:hover:not(:disabled) {
+            background: #e8d9b0 !important;
+            color: #7a4e1a !important;
+            border-color: #7a4e1a !important;
+        }
+        .practice-btn.primary:disabled {
+            background: #f0e6c8 !important;
+            color: #7a4e1a !important;
+            border-color: #7a4e1a !important;
+            opacity: 0.5;
+        }
+        .vocab {
+            border-bottom: 2.5px dotted #1a5c20;
+            cursor: pointer;
+            display: inline-block;
+        }
+        .vocab:hover {
+            background-color: rgba(26, 92, 32, 0.1);
+        }
+        .vocab.is-blank {
+            display: inline-block;
+            min-width: 5.2em;
+            height: 1.35em;
+            line-height: 1.35em;
+            vertical-align: baseline;
+            margin: 0 2px;
+            padding: 0 6px;
+            background-color: #fffdf6;
+            border: 2px solid #5c3a14;
+            border-radius: 3px;
+            color: transparent;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            box-sizing: border-box;
+            transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+        .vocab.is-blank::after {
+            content: none;
+        }
+        .vocab.is-blank.active-blank {
+            background-color: #fff8e0;
+            border-color: #2e1f0a;
+            box-shadow: 0 0 0 3px rgba(122, 78, 26, 0.45);
+        }
+        .vocab.is-blank.highlight-flash {
+            background-color: #ffe082 !important;
+            box-shadow: 0 0 0 4px #e6b800 !important;
+            border-color: #c9a000 !important;
+        }
+        .vocab.is-blank input.blank-input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            text-align: center;
+            font: inherit;
+            color: #1a0e00;
+            outline: none;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: text;
+        }
+        .vocab.is-blank.wrong-shake {
+            animation: blankShake 0.3s;
+            border-color: #a33b2e !important;
+            box-shadow: 0 0 0 3px rgba(163, 59, 46, 0.35) !important;
+        }
+        @keyframes blankShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .vocab.filled {
+            border: none;
+            border-bottom: 2px solid #1a5c20;
+            background-color: rgba(26, 92, 32, 0.12);
+            color: #1a3c10;
+            font-weight: 600;
+            cursor: default;
+            padding: 0;
+            min-width: 0;
+            height: auto;
+        }
+        .vocab.filled:hover {
+            background-color: rgba(26, 92, 32, 0.18);
+        }
+        .vocab.highlight-flash {
+            background-color: #ffe082 !important;
+            box-shadow: 0 0 0 5px #ffc107 !important;
+        }
+        #popup-card {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #f0e6c8;
+            color: #2a1500;
+            border: 3px solid #7a4e1a;
+            padding: 25px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            z-index: 1000;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        #popup-card h3 {
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-size: 1.3rem;
+            color: #3a1f00;
+            font-weight: bold;
+        }
+        .popup-secondary {
+            font-size: 0.95rem;
+            font-style: italic;
+            color: #604020;
+            margin-bottom: 12px;
+        }
+        .popup-audio-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #7a4e1a;
+            padding-bottom: 12px;
+        }
+        .popup-audio-btn {
+            background: #2e1f0a;
+            color: #f0d9a0;
+            border: 1px solid #7a4e1a;
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 6px 12px;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+        .popup-audio-btn:hover {
+            background: #422d12;
+        }
+		.browser-note {
+           font-size: 0.8rem;
+           color: #7a4e1a;
+           margin-bottom: 10px;
+           font-style: italic;
+        }
+        .popup-pos {
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #7a4e1a;
+            margin-bottom: 10px;
+        }
+        .popup-def {
+            font-size: 1rem;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        .popup-context-label {
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-top: 12px;
+            color: #3a1f00;
+        }
+        .popup-context {
+            font-size: 0.95rem;
+            font-style: italic;
+            line-height: 1.4;
+            margin-top: 4px;
+        }
+        .practice-controls {
+            margin: 30px 0 20px;
+            padding: 10px 0;
+            background: transparent;
+            border: none;
+            text-align: center;
+        }
+        .collect-status {
+            font-size: 1rem;
+            color: #3a1f00;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+        .collect-status span {
+            color: #7a4e1a;
+            font-size: 1.15rem;
+        }
+        .back-btn-container {
+            text-align: center;
+            margin: 28px 0 8px;
+            padding-top: 16px;
+            border-top: 1px dashed #a0845a;
+        }
+        .back-btn-container .back-btn {
+            font-size: 1rem;
+            padding: 10px 22px;
+        }
+        .practice-btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        .word-bank-section {
+            display: none;
+            margin: 20px 0 10px;
+            padding: 14px;
+            background: rgba(122, 78, 26, 0.06);
+            border: 1px solid #a0845a;
+            border-radius: 6px;
+        }
+        .word-bank-section.visible {
+            display: block;
+        }
+        /* Horizontal word bank above the story when practice is active */
+        .page-container.practice-on .word-bank-section.visible {
+            display: block;
+            width: 100%;
+            margin: 0 0 4px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            max-height: none;
+            overflow: visible;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            background: #f5ecd4;
+        }
+        .bank-grid {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: wrap !important;
+            gap: 8px;
+            margin-top: 8px;
+            justify-content: flex-start;
+            align-items: center;
+        }
+        .bank-word {
+            font-size: 0.92rem;
+            border: 1px solid #7a4e1a;
+            cursor: pointer;
+            padding: 7px 12px;
+            text-align: center;
+            background: #f8f0d8;
+            border-radius: 4px;
+            color: #2a1500;
+            transition: all 0.15s;
+            user-select: none;
+            line-height: 1.3;
+            white-space: nowrap;
+        }
+        .bank-word:hover {
+            background: #e8d8b0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        .practice-progress {
+            font-size: 0.9rem;
+            color: #7a4e1a;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        .practice-complete {
+            display: none;
+            margin: 20px 0;
+            padding: 16px;
+            background: rgba(26, 92, 32, 0.12);
+            border: 2px solid #1a5c20;
+            border-radius: 6px;
+            text-align: center;
+            color: #1a3c10;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .practice-complete.visible {
+            display: block;
+        }
+        .mode-banner {
+            display: none;
+            background: #7a4e1a;
+            color: #f0e6c8;
+            text-align: center;
+            padding: 8px 12px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .mode-banner.visible {
+            display: block;
+        }
+        .practice-instruction {
+            display: none;
+            text-align: center;
+            font-size: 0.95rem;
+            color: #7a4e1a;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        .practice-instruction.visible {
+            display: block;
+        }
+       @media (max-width: 820px) {
+          .page-container.practice-on {
+              max-width: 700px;
+          }
+          .page-container.practice-on .word-bank-section.visible {
+              position: sticky;
+              top: 0;
+              max-height: none;
+          }
+       }
+       @media (max-width: 600px) {
+          p {
+                  text-align:  left;
+ }
+    body {
+        padding: 0;
+    }
+    .page-container {
+        padding: 20px 16px;
+        border-left: none;
+        border-right: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    .bank-word {
+        padding: 8px 10px;
+        font-size: 0.9rem;
+    }
+}
+
+/* ========== SPACED REPETITION (Section 3) ========== */
+#srs-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 12, 4, 0.72);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+#srs-overlay.visible {
+    display: flex;
+}
+.srs-card {
+    background-color: #f0e6c8;
+    color: #1a0e00;
+    border: 3px solid #7a4e1a;
+    border-radius: 6px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 25px;
+    box-sizing: border-box;
+    position: relative;
+}
+.srs-close-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: transparent;
+    border: none;
+    color: #7a4e1a;
+    font-size: 1.3rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px 8px;
+}
+.srs-close-btn:hover {
+    color: #3a1f00;
+}
+.srs-header {
+    text-align: center;
+    margin-bottom: 18px;
+}
+.srs-header h3 {
+    margin: 0 0 6px;
+    color: #3a1f00;
+    font-size: 1.25rem;
+}
+.srs-progress-track {
+    background: rgba(122, 78, 26, 0.18);
+    border-radius: 8px;
+    height: 10px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+.srs-progress-fill {
+    background: #1a5c20;
+    height: 100%;
+    width: 0%;
+    transition: width 0.25s ease;
+}
+.srs-progress-label {
+    font-size: 0.85rem;
+    color: #7a4e1a;
+    margin-top: 6px;
+}
+.srs-direction-label {
+    font-size: 0.85rem;
+    color: #7a4e1a;
+    font-style: italic;
+    text-align: center;
+    min-height: 1.2em;
+}
+.srs-prompt-word {
+    font-size: 1.55rem;
+    font-weight: bold;
+    color: #000000;
+    margin: 8px 0 6px;
+    line-height: 1.35;
+}
+.srs-audio-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 18px;
+}
+.srs-reveal-btn {
+    display: block;
+    width: 100%;
+    background: #2e1f0a;
+    color: #f0d9a0;
+    border: 1px solid #7a4e1a;
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 12px;
+    font-size: 1.05rem;
+    font-weight: bold;
+}
+.srs-reveal-btn:hover {
+    background: #422d12;
+    color: #ffe6b3;
+}
+.srs-answer {
+    display: none;
+    border-top: 1px dashed #7a4e1a;
+    padding-top: 16px;
+    margin-top: 4px;
+}
+.srs-answer.visible {
+    display: block;
+}
+.srs-answer-word {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #000000;
+    margin-bottom: 4px;
+}
+.srs-pos {
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: #7a4e1a;
+    margin-bottom: 8px;
+    text-align: center;
+}
+.srs-def {
+    font-size: 0.98rem;
+    line-height: 1.4;
+    margin-bottom: 12px;
+}
+.srs-def-secondary {
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: #7a4e1a;
+    font-style: italic;
+    margin-top: 4px;
+}
+.srs-context-label {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #3a1f00;
+}
+.srs-context {
+    font-size: 0.9rem;
+    font-style: italic;
+    line-height: 1.4;
+    margin: 4px 0 18px;
+}
+.srs-rate-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.srs-rate-btn {
+    border: 1px solid #7a4e1a;
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 10px 4px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #2a1500;
+    text-align: center;
+    line-height: 1.3;
+    background: rgba(122, 78, 26, 0.18);
+}
+.srs-rate-btn small {
+    display: block;
+    font-weight: normal;
+    font-size: 0.72rem;
+    opacity: 0.85;
+    margin-top: 2px;
+    color: #4a3010;
+}
+.srs-rate-again,
+.srs-rate-hard,
+.srs-rate-good,
+.srs-rate-easy {
+    background: rgba(122, 78, 26, 0.18);
+}
+.srs-rate-again:hover,
+.srs-rate-hard:hover,
+.srs-rate-good:hover,
+.srs-rate-easy:hover {
+    background: rgba(122, 78, 26, 0.18);
+}
+.srs-done {
+    text-align: center;
+}
+.srs-done h3 {
+    color: #3a1f00;
+    margin-bottom: 10px;
+}
+.srs-done p {
+    text-align: center;
+    line-height: 1.5;
+}
+.srs-done-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 18px;
+    flex-wrap: wrap;
+}
+
+.srs-type-area {
+    display: none;
+    margin: 12px 0 8px;
+}
+.srs-type-area.visible {
+    display: block;
+}
+.srs-type-input {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 1.15rem;
+    padding: 12px 14px;
+    border: 2px solid #7a4e1a;
+    border-radius: 4px;
+    background: #fffdf6;
+    color: #1a0e00;
+    text-align: center;
+    font-family: inherit;
+    outline: none;
+}
+.srs-type-input:focus {
+    border-color: #2e1f0a;
+    box-shadow: 0 0 0 3px rgba(122, 78, 26, 0.35);
+}
+.srs-type-input.wrong {
+    border-color: #a33b2e;
+    animation: blankShake 0.3s;
+}
+.srs-type-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.srs-mode-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+}
+.srs-feedback {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #a33b2e;
+    min-height: 1.2em;
+    margin-top: 6px;
+}
+
+.srs-feedback.wrong-feedback {
+    color: #a33b2e;
+    font-weight: bold;
+    font-size: 1.15rem;
+}
+
+.srs-feedback.success {
+    color: #1a5c20;
+    font-weight: bold;
+    font-size: 1.15rem;
+}
+
+@media (max-width: 480px) {
+    .srs-rate-row {
+        grid-template-columns: 1fr 1fr;
+    }
+    .srs-prompt-word { font-size: 1.35rem; color: #000000; }
+}
+
+
+    /* ===== CROSSWORD ===== */
+    #cw-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 12, 4, 0.72);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        box-sizing: border-box;
+        overflow: auto;
+    }
+    #cw-overlay.visible { display: flex; }
+    .cw-panel {
+        background: #f0e6c8;
+        color: #1a0e00;
+        border: 3px solid #7a4e1a;
+        border-radius: 6px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        width: 100%;
+        max-width: 640px;
+        max-height: 94vh;
+        overflow: auto;
+        padding: 16px 16px 20px;
+        box-sizing: border-box;
+    }
+    .cw-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+    }
+    .cw-title {
+        font-size: 1.15rem;
+        font-weight: bold;
+        color: #3a1f00;
+        margin: 0;
+    }
+    .cw-sub {
+        text-align: center;
+        font-size: 0.98rem;
+        color: #3a1f00;
+        font-style: italic;
+        font-weight: 600;
+        margin: 0 0 12px;
+    }
+    .cw-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin-bottom: 12px;
+    }
+    .cw-grid-wrap {
+        display: flex;
+        justify-content: center;
+        overflow: auto;
+        margin-bottom: 12px;
+    }
+    .cw-grid {
+        display: grid;
+        gap: 0;
+        background: #2e1f0a;
+        border: 2px solid #2e1f0a;
+        width: max-content;
+        margin: 0 auto;
+    }
+    .cw-cell {
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        min-height: 28px;
+        max-width: 28px;
+        max-height: 28px;
+        box-sizing: border-box;
+        position: relative;
+        background: #2e1f0a;
+        padding: 0;
+        margin: 0;
+    }
+    .cw-cell.block { background: #2e1f0a; }
+    .cw-cell.letter {
+        background: #fffdf6;
+        border: 1px solid #5c3a14;
+    }
+    .cw-cell.letter input {
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        border: none;
+        border-radius: 0;
+        background: #fffdf6;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 700;
+        color: #1a0e00;
+        text-transform: uppercase;
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+        caret-color: #7a4e1a;
+        -webkit-appearance: none;
+        appearance: none;
+    }
+    .cw-cell.letter input:focus {
+        outline: 2px solid #c8a060;
+        background: #fff8e0;
+    }
+    .cw-cell.correct {
+        background: #eaf6e0 !important;
+        border-color: #3d7a2f !important;
+    }
+    .cw-cell.correct input {
+        color: #1a3c10 !important;
+        font-weight: 700;
+        background: transparent !important;
+    }
+    .cw-cell.wrong-flash {
+        background: #fde8e4 !important;
+        border-color: #a33b2e !important;
+    }
+    .cw-cell.wrong-flash input {
+        color: #6b1c14 !important;
+    }
+    .cw-status.success {
+        color: #1a5c20;
+        background: #eaf6e0;
+        border: 1px solid #3d7a2f;
+        border-radius: 4px;
+        padding: 6px 10px;
+    }
+
+    .cw-cell.letter.cw-active-word {
+        background: #fff3bf !important;
+        border-color: #c9a000 !important;
+        box-shadow: inset 0 0 0 2px #e6b800;
+    }
+    .cw-cell.letter.cw-active-word input {
+        background: #fff3bf !important;
+    }
+
+    .cw-status.bad {
+        color: #6b1c14;
+        background: #fde8e4;
+        border: 1px solid #a33b2e;
+        border-radius: 4px;
+        padding: 6px 10px;
+    }
+    .cw-num {
+        position: absolute;
+        top: 1px;
+        left: 2px;
+        font-size: 8px;
+        line-height: 1;
+        color: #5c3a14;
+        pointer-events: none;
+        font-weight: bold;
+    }
+    .cw-bank {
+        display: none;
+        margin: 10px 0;
+        padding: 10px;
+        background: rgba(122, 78, 26, 0.06);
+        border: 1px solid #a0845a;
+        border-radius: 6px;
+    }
+    .cw-bank.visible { display: block; }
+    .cw-bank-label {
+        font-size: 0.85rem;
+        color: #7a4e1a;
+        font-weight: bold;
+        margin-bottom: 6px;
+    }
+    .cw-bank-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .cw-bank-word {
+        font-size: 0.85rem;
+        border: 1px solid #7a4e1a;
+        padding: 5px 10px;
+        background: #f8f0d8;
+        border-radius: 4px;
+        color: #2a1500;
+        user-select: none;
+    }
+    .cw-bank-word.used {
+        opacity: 0.35;
+        text-decoration: line-through;
+    }
+    .cw-status {
+        text-align: center;
+        font-size: 0.95rem;
+        color: #3a1f00;
+        font-weight: bold;
+        min-height: 1.3em;
+        margin: 8px 0;
+    }
+    .cw-status.success { color: #1a5c20; }
+
+    .cw-cell.letter.cw-active-word {
+        background: #fff3bf !important;
+        border-color: #c9a000 !important;
+        box-shadow: inset 0 0 0 2px #e6b800;
+    }
+    .cw-cell.letter.cw-active-word input {
+        background: #fff3bf !important;
+    }
+
+    .cw-status.bad { color: #a33b2e; }
+    @media (max-width: 500px) {
+        .cw-cell, .cw-cell.block, .cw-cell.letter {
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
+            min-height: 28px;
+            max-width: 28px;
+            max-height: 28px;
+        }
+        .cw-cell.letter input { font-size: 14px; }
+        .cw-grid-wrap {
+            justify-content: flex-start;
+            -webkit-overflow-scrolling: touch;
+        }
+    }
+
+
+    .cw-hint {
+        text-align: center;
+        font-size: 0.88rem;
+        color: #7a4e1a;
+        font-style: italic;
+        margin: 8px 0 0;
+        min-height: 1.2em;
+    }
+    .cw-hint.ready {
+        color: #1a5c20;
+        font-style: normal;
+        font-weight: bold;
+    }
+
+
+        .page-container.practice-on .word-bank-section.visible {
+            top: 160px;
+        }
+
+</style>
+</head>
+<body>
+<div class="page-container">
+<h1><span class="vocab" data-word-en="Escaping" data-word-vn="Thoát khỏi" data-pos="verb / động từ" data-def-en="Getting free from a situation or place." data-def-vn="Thoát ra khỏi một tình huống hoặc nơi chốn." data-context-en="Escaping the Office Circus" data-context-vn="Thoát khỏi rạp xiếc văn phòng">Escaping</span> <span class="vocab" data-word-en="the" data-word-vn="cái / the" data-pos="determiner / hạn định từ" data-def-en="Used to refer to a specific thing." data-def-vn="Dùng để chỉ một thứ cụ thể." data-context-en="the Office Circus" data-context-vn="rạp xiếc văn phòng">the</span> <span class="vocab" data-word-en="Office" data-word-vn="Văn phòng" data-pos="noun / danh từ" data-def-en="A place where people work at desks." data-def-vn="Nơi mọi người làm việc tại bàn." data-context-en="Office Circus" data-context-vn="Rạp xiếc văn phòng">Office</span> <span class="vocab" data-word-en="Circus" data-word-vn="Rạp xiếc" data-pos="noun / danh từ" data-def-en="A chaotic or disorderly situation, like a circus performance." data-def-vn="Một tình huống hỗn loạn hoặc vô tổ chức, như buổi biểu diễn xiếc." data-context-en="Office Circus" data-context-vn="Rạp xiếc văn phòng">Circus</span></h1>
+    <h2 class="subtitle"><span class="vocab" data-word-en="Meet" data-word-vn="Gặp" data-pos="verb / động từ" data-def-en="To be introduced to or encounter someone." data-def-vn="Được giới thiệu hoặc gặp ai đó." data-context-en="Meet Sarah" data-context-vn="Gặp Sarah">Meet</span> Sarah.</h2>
+    <div class="mode-banner" id="mode-banner">Hover/click (desktop) or tap (phone) a blank, then choose the matching word from Word Bank</div>
+    <div class="audio-section">
+        <div class="audio-label">🎧 Listen</div>
+        <audio id="audio-player" src="escapecircus.mp3" controls></audio>
+        <div class="audio-controls">
+            <button class="rewind-btn" onclick="document.getElementById('audio-player').currentTime=0;">⏮ Start</button>
+            <button class="rewind-btn" onclick="var a=document.getElementById('audio-player'); a.currentTime=Math.max(0,a.currentTime-5);">↺ 5 sec</button>
+            <button class="rewind-btn" onclick="var a=document.getElementById('audio-player'); a.currentTime=Math.max(0,a.currentTime-10);">↺ 10 sec</button>
+            <button class="rewind-btn" onclick="var a=document.getElementById('audio-player'); a.currentTime=Math.min(a.duration||0,a.currentTime+20);">⇢ 20 sec</button>
+        </div>
+        <div class="speed-controls">
+            <label style="color:#7a4e1a; margin-right:8px; align-self:center;">Speed:</label>
+            <button class="speed-btn" data-speed="0.5" onclick="setPlaybackSpeed(0.5)">0.5x</button>
+            <button class="speed-btn" data-speed="0.75" onclick="setPlaybackSpeed(0.75)">0.75x</button>
+            <button class="speed-btn active" data-speed="1" onclick="setPlaybackSpeed(1)">1x</button>
+            <button class="speed-btn" data-speed="1.25" onclick="setPlaybackSpeed(1.25)">1.25x</button>
+            <button class="speed-btn" data-speed="1.5" onclick="setPlaybackSpeed(1.5)">1.5x</button>
+        </div>
+    </div>
+    <div class="read-hint" id="read-hint">Click/tap any word with dotted underline to see definition.</div>
+    <div class="story-and-bank">
+        <div class="word-bank-section" id="word-bank-section">
+            <div class="audio-label">Word Bank</div>
+            <div class="bank-grid" id="bank-words"></div>
+        </div>
+    <div class="story-main">
+    <div id="story-content">
+<p>
+<span class="vocab" data-word-en="She" data-word-vn="Cô ấy" data-pos="pronoun / đại từ" data-def-en="Refers to a female person previously mentioned." data-def-vn="Chỉ một người nữ đã được đề cập trước." data-context-en="She made one big mistake" data-context-vn="Cô ấy đã mắc một sai lầm lớn">She</span> <span class="vocab" data-word-en="made" data-word-vn="đã mắc / làm" data-pos="verb / động từ" data-def-en="Performed or created something; past of make." data-def-vn="Thực hiện hoặc tạo ra cái gì; quá khứ của make." data-context-en="made one big mistake" data-context-vn="đã mắc một sai lầm lớn">made</span> <span class="vocab" data-word-en="one" data-word-vn="một" data-pos="numeral / số từ" data-def-en="The number 1; a single item." data-def-vn="Số 1; một mục duy nhất." data-context-en="one big mistake" data-context-vn="một sai lầm lớn">one</span> <span class="vocab" data-word-en="big" data-word-vn="lớn" data-pos="adjective / tính từ" data-def-en="Large in size, amount, or importance." data-def-vn="Lớn về kích thước, số lượng hoặc tầm quan trọng." data-context-en="big mistake" data-context-vn="sai lầm lớn">big</span> <span class="vocab" data-word-en="mistake" data-word-vn="sai lầm" data-pos="noun / danh từ" data-def-en="An error in action or judgment." data-def-vn="Lỗi trong hành động hoặc phán đoán." data-context-en="big mistake at work" data-context-vn="sai lầm lớn tại nơi làm việc">mistake</span> <span class="vocab" data-word-en="at" data-word-vn="tại" data-pos="preposition / giới từ" data-def-en="Indicating location or time." data-def-vn="Chỉ vị trí hoặc thời gian." data-context-en="at work" data-context-vn="tại nơi làm việc">at</span> <span class="vocab" data-word-en="work" data-word-vn="nơi làm việc" data-pos="noun / danh từ" data-def-en="A place of employment or the activity of working." data-def-vn="Nơi làm việc hoặc hoạt động làm việc." data-context-en="at work" data-context-vn="tại nơi làm việc">work</span>: <span class="vocab" data-word-en="she" data-word-vn="cô ấy" data-pos="pronoun / đại từ" data-def-en="Refers to a female person." data-def-vn="Chỉ một người nữ." data-context-en="she actually cared" data-context-vn="cô ấy thực sự quan tâm">she</span> <span class="vocab" data-word-en="actually" data-word-vn="thực sự" data-pos="adverb / phó từ" data-def-en="In fact; really." data-def-vn="Thực tế; thật sự." data-context-en="actually cared about" data-context-vn="thực sự quan tâm về">actually</span> <span class="vocab" data-word-en="cared" data-word-vn="quan tâm" data-pos="verb / động từ" data-def-en="Felt concern or interest; past of care." data-def-vn="Cảm thấy quan tâm hoặc hứng thú; quá khứ của care." data-context-en="cared about doing a good job" data-context-vn="quan tâm đến việc làm tốt">cared</span> <span class="vocab" data-word-en="about" data-word-vn="về" data-pos="preposition / giới từ" data-def-en="Concerning; in regard to." data-def-vn="Liên quan đến; về." data-context-en="cared about doing" data-context-vn="quan tâm đến việc làm">about</span> <span class="vocab" data-word-en="doing" data-word-vn="làm" data-pos="verb / động từ" data-def-en="Performing an action; gerund of do." data-def-vn="Thực hiện một hành động; danh động từ của do." data-context-en="doing a good job" data-context-vn="làm một công việc tốt">doing</span> <span class="vocab" data-word-en="a" data-word-vn="một" data-pos="determiner / hạn định từ" data-def-en="Indefinite article for singular nouns." data-def-vn="Mạo từ không xác định cho danh từ số ít." data-context-en="a good job" data-context-vn="một công việc tốt">a</span> <span class="vocab" data-word-en="good" data-word-vn="tốt" data-pos="adjective / tính từ" data-def-en="Of high quality or standard." data-def-vn="Có chất lượng hoặc tiêu chuẩn cao." data-context-en="good job" data-context-vn="công việc tốt">good</span> <span class="vocab" data-word-en="job" data-word-vn="công việc" data-pos="noun / danh từ" data-def-en="A piece of work or a position of employment." data-def-vn="Một công việc hoặc vị trí làm việc." data-context-en="doing a good job" data-context-vn="làm một công việc tốt">job</span>. <span class="vocab" data-word-en="She" data-word-vn="Cô ấy" data-pos="pronoun / đại từ" data-def-en="Refers to a female person." data-def-vn="Chỉ một người nữ." data-context-en="She believed in teamwork" data-context-vn="Cô ấy tin vào tinh thần đồng đội">She</span> <span class="vocab" data-word-en="believed" data-word-vn="tin" data-pos="verb / động từ" data-def-en="Accepted as true; past of believe." data-def-vn="Chấp nhận là đúng; quá khứ của believe." data-context-en="believed in teamwork" data-context-vn="tin vào tinh thần đồng đội">believed</span> <span class="vocab" data-word-en="in" data-word-vn="vào" data-pos="preposition / giới từ" data-def-en="Expressing belief or trust." data-def-vn="Biểu thị niềm tin hoặc sự tin tưởng." data-context-en="believed in teamwork" data-context-vn="tin vào tinh thần đồng đội">in</span> <span class="vocab" data-word-en="teamwork" data-word-vn="tinh thần đồng đội" data-pos="noun / danh từ" data-def-en="The combined action of a group working together." data-def-vn="Hành động kết hợp của một nhóm làm việc cùng nhau." data-context-en="believed in teamwork" data-context-vn="tin vào tinh thần đồng đội">teamwork</span> <span class="vocab" data-word-en="and" data-word-vn="và" data-pos="conjunction / liên từ" data-def-en="Connects words or clauses of equal rank." data-def-vn="Nối các từ hoặc mệnh đề cùng cấp." data-context-en="teamwork and solving problems" data-context-vn="tinh thần đồng đội và giải quyết vấn đề">and</span> <span class="vocab" data-word-en="solving" data-word-vn="giải quyết" data-pos="verb / động từ" data-def-en="Finding answers to problems; gerund of solve." data-def-vn="Tìm câu trả lời cho vấn đề; danh động từ của solve." data-context-en="solving problems" data-context-vn="giải quyết vấn đề">solving</span> <span class="vocab" data-word-en="problems" data-word-vn="vấn đề" data-pos="noun / danh từ" data-def-en="Difficulties that need to be dealt with." data-def-vn="Những khó khăn cần được giải quyết." data-context-en="solving problems" data-context-vn="giải quyết vấn đề">problems</span>, <span class="vocab" data-word-en="but" data-word-vn="nhưng" data-pos="conjunction / liên từ" data-def-en="Used to introduce a contrast." data-def-vn="Dùng để giới thiệu sự tương phản." data-context-en="but her managers didn't" data-context-vn="nhưng các quản lý của cô ấy không">but</span> <span class="vocab" data-word-en="her" data-word-vn="của cô ấy" data-pos="pronoun / đại từ" data-def-en="Belonging to a female person." data-def-vn="Thuộc về một người nữ." data-context-en="her managers" data-context-vn="các quản lý của cô ấy">her</span> <span class="vocab" data-word-en="managers" data-word-vn="quản lý" data-pos="noun / danh từ" data-def-en="People who are in charge of a group or organization." data-def-vn="Những người phụ trách một nhóm hoặc tổ chức." data-context-en="her managers didn't always see" data-context-vn="các quản lý của cô ấy không luôn nhìn">managers</span> <span class="vocab" data-word-en="didn't" data-word-vn="không" data-pos="verb / động từ" data-def-en="Contraction of did not." data-def-vn="Dạng rút gọn của did not." data-context-en="didn't always see things" data-context-vn="không luôn nhìn mọi thứ">didn't</span> <span class="vocab" data-word-en="always" data-word-vn="luôn luôn" data-pos="adverb / phó từ" data-def-en="At all times; on every occasion." data-def-vn="Vào mọi lúc; trên mọi dịp." data-context-en="didn't always see" data-context-vn="không luôn nhìn">always</span> <span class="vocab" data-word-en="see" data-word-vn="nhìn / thấy" data-pos="verb / động từ" data-def-en="Perceive with the eyes or understand." data-def-vn="Nhận thức bằng mắt hoặc hiểu." data-context-en="see things the same way" data-context-vn="nhìn mọi thứ theo cùng cách">see</span> <span class="vocab" data-word-en="things" data-word-vn="mọi thứ" data-pos="noun / danh từ" data-def-en="Objects, matters, or situations." data-def-vn="Đồ vật, vấn đề hoặc tình huống." data-context-en="see things the same way" data-context-vn="nhìn mọi thứ theo cùng cách">things</span> <span class="vocab" data-word-en="the" data-word-vn="cái" data-pos="determiner / hạn định từ" data-def-en="Used before specific nouns." data-def-vn="Dùng trước danh từ cụ thể." data-context-en="the same way" data-context-vn="cùng cách">the</span> <span class="vocab" data-word-en="same" data-word-vn="cùng" data-pos="adjective / tính từ" data-def-en="Identical; not different." data-def-vn="Giống hệt; không khác." data-context-en="the same way" data-context-vn="cùng cách">same</span> <span class="vocab" data-word-en="way" data-word-vn="cách" data-pos="noun / danh từ" data-def-en="A method or manner of doing something." data-def-vn="Một phương pháp hoặc cách thức làm việc gì." data-context-en="the same way" data-context-vn="cùng cách">way</span>.
+</p>
+<p>
+<span class="vocab" data-word-en="They" data-word-vn="Họ" data-pos="pronoun / đại từ" data-def-en="Refers to people previously mentioned." data-def-vn="Chỉ những người đã được đề cập trước." data-context-en="They were a nasty bunch" data-context-vn="Họ là một nhóm tệ hại">They</span> <span class="vocab" data-word-en="were" data-word-vn="là" data-pos="verb / động từ" data-def-en="Past tense of be." data-def-vn="Thời quá khứ của be." data-context-en="They were a nasty bunch" data-context-vn="Họ là một nhóm tệ hại">were</span> <span class="vocab" data-word-en="a" data-word-vn="một" data-pos="determiner / hạn định từ" data-def-en="Indefinite article." data-def-vn="Mạo từ không xác định." data-context-en="a nasty bunch" data-context-vn="một nhóm tệ hại">a</span> <span class="vocab" data-word-en="nasty" data-word-vn="tệ hại / xấu xa" data-pos="adjective / tính từ" data-def-en="Unpleasant, unkind, or mean." data-def-vn="Khó chịu, không tử tế hoặc độc ác." data-context-en="a nasty bunch" data-context-vn="một nhóm tệ hại">nasty</span> <span class="vocab" data-word-en="bunch" data-word-vn="nhóm / bọn" data-pos="noun / danh từ" data-def-en="A group of people, often informal or negative." data-def-vn="Một nhóm người, thường mang nghĩa không chính thức hoặc tiêu cực." data-context-en="a nasty bunch" data-context-vn="một nhóm tệ hại">bunch</span>. <span class="vocab" data-word-en="Whenever" data-word-vn="Bất cứ khi nào" data-pos="conjunction / liên từ" data-def-en="At any time that; every time that." data-def-vn="Vào bất kỳ lúc nào mà; mỗi khi." data-context-en="Whenever Sarah pointed out" data-context-vn="Bất cứ khi nào Sarah chỉ ra">Whenever</span> Sarah <span class="vocab" data-word-en="pointed" data-word-vn="chỉ ra" data-pos="verb / động từ" data-def-en="Directed attention to; past of point." data-def-vn="Hướng sự chú ý đến; quá khứ của point." data-context-en="pointed out an issue" data-context-vn="chỉ ra một vấn đề">pointed</span> <span class="vocab" data-word-en="out" data-word-vn="ra" data-pos="adverb / phó từ" data-def-en="Used with point to mean indicate or mention." data-def-vn="Dùng với point để nghĩa chỉ ra hoặc đề cập." data-context-en="pointed out an issue" data-context-vn="chỉ ra một vấn đề">out</span> <span class="vocab" data-word-en="an" data-word-vn="một" data-pos="determiner / hạn định từ" data-def-en="Indefinite article before vowel sound." data-def-vn="Mạo từ không xác định trước âm nguyên âm." data-context-en="an issue" data-context-vn="một vấn đề">an</span> <span class="vocab" data-word-en="issue" data-word-vn="vấn đề" data-pos="noun / danh từ" data-def-en="A problem or matter of concern." data-def-vn="Một vấn đề hoặc chuyện đáng quan tâm." data-context-en="pointed out an issue" data-context-vn="chỉ ra một vấn đề">issue</span>, <span class="vocab" data-word-en="they" data-word-vn="họ" data-pos="pronoun / đại từ" data-def-en="Refers to the managers." data-def-vn="Chỉ các quản lý." data-context-en="they didn't try to fix it" data-context-vn="họ không cố gắng sửa nó">they</span> <span class="vocab" data-word-en="didn't" data-word-vn="không" data-pos="verb / động từ" data-def-en="Did not." data-def-vn="Không." data-context-en="didn't try to fix it" data-context-vn="không cố gắng sửa nó">didn't</span> <span class="vocab" data-word-en="try" data-word-vn="cố gắng" data-pos="verb / động từ" data-def-en="Make an attempt or effort." data-def-vn="Nỗ lực hoặc cố gắng." data-context-en="try to fix it" data-context-vn="cố gắng sửa nó">try</span> <span class="vocab" data-word-en="to" data-word-vn="để" data-pos="preposition / giới từ" data-def-en="Used before infinitive verbs." data-def-vn="Dùng trước động từ nguyên mẫu." data-context-en="to fix it" data-context-vn="để sửa nó">to</span> <span class="vocab" data-word-en="fix" data-word-vn="sửa" data-pos="verb / động từ" data-def-en="To repair or correct something." data-def-vn="Sửa chữa hoặc chỉnh sửa cái gì." data-context-en="fix it" data-context-vn="sửa nó">fix</span> <span class="vocab" data-word-en="it" data-word-vn="nó" data-pos="pronoun / đại từ" data-def-en="Refers to the issue." data-def-vn="Chỉ vấn đề." data-context-en="fix it" data-context-vn="sửa nó">it</span>. <span class="vocab" data-word-en="Instead" data-word-vn="Thay vào đó" data-pos="adverb / phó từ" data-def-en="As an alternative or substitute." data-def-vn="Như một lựa chọn thay thế." data-context-en="Instead, they ganged up" data-context-vn="Thay vào đó, họ cấu kết">Instead</span>, <span class="vocab" data-word-en="they" data-word-vn="họ" data-pos="pronoun / đại từ" data-def-en="The managers." data-def-vn="Các quản lý." data-context-en="they ganged up on her" data-context-vn="họ cấu kết chống lại cô ấy">they</span> <span class="vocab" data-word-en="ganged" data-word-vn="cấu kết" data-pos="verb / động từ" data-def-en="Joined together as a group, often against someone; past of gang." data-def-vn="Gia nhập cùng nhau như một nhóm, thường chống lại ai đó; quá khứ của gang." data-context-en="ganged up on her" data-context-vn="cấu kết chống lại cô ấy">ganged</span> <span class="vocab" data-word-en="up" data-word-vn="lại" data-pos="adverb / phó từ" data-def-en="Used in 'gang up' meaning unite against." data-def-vn="Dùng trong 'gang up' nghĩa liên kết chống lại." data-context-en="ganged up on her" data-context-vn="cấu kết chống lại cô ấy">up</span> <span class="vocab" data-word-en="on" data-word-vn="chống lại" data-pos="preposition / giới từ" data-def-en="Indicating the target of an action." data-def-vn="Chỉ mục tiêu của hành động." data-context-en="ganged up on her" data-context-vn="cấu kết chống lại cô ấy">on</span> <span class="vocab" data-word-en="her" data-word-vn="cô ấy" data-pos="pronoun / đại từ" data-def-en="Referring to Sarah." data-def-vn="Chỉ Sarah." data-context-en="ganged up on her" data-context-vn="cấu kết chống lại cô ấy">her</span> <span class="vocab" data-word-en="to" data-word-vn="để" data-pos="preposition / giới từ" data-def-en="Indicating purpose." data-def-vn="Chỉ mục đích." data-context-en="to protect their own egos" data-context-vn="để bảo vệ cái tôi của họ">to</span> <span class="vocab" data-word-en="protect" data-word-vn="bảo vệ" data-pos="verb / động từ" data-def-en="To keep safe from harm or damage." data-def-vn="Giữ an toàn khỏi hại hoặc thiệt hại." data-context-en="protect their own egos" data-context-vn="bảo vệ cái tôi của họ">protect</span> <span class="vocab" data-word-en="their" data-word-vn="của họ" data-pos="pronoun / đại từ" data-def-en="Belonging to them." data-def-vn="Thuộc về họ." data-context-en="their own egos" data-context-vn="cái tôi của họ">their</span> <span class="vocab" data-word-en="own" data-word-vn="riêng" data-pos="adjective / tính từ" data-def-en="Belonging to oneself." data-def-vn="Thuộc về bản thân." data-context-en="their own egos" data-context-vn="cái tôi của họ">own</span> <span class="vocab" data-word-en="egos" data-word-vn="cái tôi" data-pos="noun / danh từ" data-def-en="A person's sense of self-esteem or self-importance." data-def-vn="Cảm giác tự trọng hoặc tầm quan trọng của bản thân." data-context-en="protect their own egos" data-context-vn="bảo vệ cái tôi của họ">egos</span>. <span class="vocab" data-word-en="Somehow" data-word-vn="Bằng cách nào đó" data-pos="adverb / phó từ" data-def-en="In some way; by some means." data-def-vn="Theo một cách nào đó; bằng phương tiện nào đó." data-context-en="Somehow, Sarah became the problem" data-context-vn="Bằng cách nào đó, Sarah trở thành vấn đề">Somehow</span>, Sarah <span class="vocab" data-word-en="became" data-word-vn="trở thành" data-pos="verb / động từ" data-def-en="Came to be; past of become." data-def-vn="Trở nên; quá khứ của become." data-context-en="became the problem" data-context-vn="trở thành vấn đề">became</span> <span class="vocab" data-word-en="the" data-word-vn="cái" data-pos="determiner / hạn định từ" data-def-en="Specific determiner." data-def-vn="Hạn định từ cụ thể." data-context-en="the problem" data-context-vn="vấn đề">the</span> <span class="vocab" data-word-en="problem" data-word-vn="vấn đề" data-pos="noun / danh từ" data-def-en="A matter or situation regarded as unwelcome or harmful." data-def-vn="Một vấn đề hoặc tình huống được coi là không mong muốn hoặc có hại." data-context-en="became the problem" data-context-vn="trở thành vấn đề">problem</span>!
+</p>
+<p>
+<span class="vocab" data-word-en="Hoping" data-word-vn="Hy vọng" data-pos="verb / động từ" data-def-en="Wanting something to happen; gerund of hope." data-def-vn="Muốn điều gì đó xảy ra; danh động từ của hope." data-context-en="Hoping for a fresh start" data-context-vn="Hy vọng một khởi đầu mới">Hoping</span> <span class="vocab" data-word-en="for" data-word-vn="cho" data-pos="preposition / giới từ" data-def-en="Indicating purpose or desire." data-def-vn="Chỉ mục đích hoặc mong muốn." data-context-en="Hoping for a fresh start" data-context-vn="Hy vọng một khởi đầu mới">for</span> <span class="vocab" data-word-en="a" data-word-vn="một" data-pos="determiner / hạn định từ" data-def-en="Indefinite article." data-def-vn="Mạo từ không xác định." data-context-en="a fresh start" data-context-vn="một khởi đầu mới">a</span> <span class="vocab" data-word-en="fresh" data-word-vn="mới mẻ" data-pos="adjective / tính từ" data-def-en="New and different; not stale." data-def-vn="Mới và khác biệt; không cũ." data-context-en="a fresh start" data-context-vn="một khởi đầu mới">fresh</span> <span class="vocab" data-word-en="start" data-word-vn="khởi đầu" data-pos="noun / danh từ" data-def-en="A new beginning." data-def-vn="Một sự bắt đầu mới." data-context-en="a fresh start" data-context-vn="một khởi đầu mới">start</span>, <span class="vocab" data-word-en="she" data-word-vn="cô ấy" data-pos="pronoun / đại từ" data-def-en="Sarah." data-def-vn="Sarah." data-context-en="she went to HR" data-context-vn="cô ấy đến phòng Nhân sự">she</span> <span class="vocab" data-word-en="went" data-word-vn="đã đến" data-pos="verb / động từ" data-def-en="Moved or traveled; past of go." data-def-vn="Di chuyển hoặc đi; quá khứ của go." data-context-en="went to HR" data-context-vn="đã đến phòng Nhân sự">went</span> <span class="vocab" data-word-en="to" data-word-vn="đến" data-pos="preposition / giới từ" data-def-en="Indicating direction or destination." data-def-vn="Chỉ hướng hoặc điểm đến." data-context-en="went to HR" data-context-vn="đến phòng Nhân sự">to</span> <span class="vocab" data-word-en="HR" data-word-vn="Nhân sự" data-pos="noun / danh từ" data-def-en="Human Resources; the department handling employee matters." data-def-vn="Nguồn nhân lực; phòng ban xử lý các vấn đề nhân viên." data-context-en="went to HR" data-context-vn="đến phòng Nhân sự">HR</span> <span class="vocab" data-word-en="and" data-word-vn="và" data-pos="conjunction / liên từ" data-def-en="Connects actions." data-def-vn="Nối các hành động." data-context-en="and requested a transfer" data-context-vn="và yêu cầu chuyển công tác">and</span> <span class="vocab" data-word-en="requested" data-word-vn="yêu cầu" data-pos="verb / động từ" data-def-en="Asked for formally; past of request." data-def-vn="Yêu cầu một cách chính thức; quá khứ của request." data-context-en="requested a transfer" data-context-vn="yêu cầu chuyển công tác">requested</span> <span class="vocab" data-word-en="a" data-word-vn="một" data-pos="determiner / hạn định từ" data-def-en="Indefinite article." data-def-vn="Mạo từ không xác định." data-context-en="a transfer" data-context-vn="một sự chuyển công tác">a</span> <span class="vocab" data-word-en="transfer" data-word-vn="chuyển công tác" data-pos="noun / danh từ" data-def-en="A move to a different job or location within the company." data-def-vn="Sự chuyển đến công việc hoặc địa điểm khác trong công ty." data-context-en="requested a transfer" data-context-vn="yêu cầu chuyển công tác">transfer</span>. <span class="vocab" data-word-en="Unfortunately" data-word-vn="Thật không may" data-pos="adverb / phó từ" data-def-en="Regrettably; as bad luck would have it." data-def-vn="Đáng tiếc; như số phận xấu." data-context-en="Unfortunately, she jumped" data-context-vn="Thật không may, cô ấy nhảy">Unfortunately</span>, <span class="vocab" data-word-en="she" data-word-vn="cô ấy" data-pos="pronoun / đại từ" data-def-en="Sarah." data-def-vn="Sarah." data-context-en="she jumped from the frying pan" data-context-vn="cô ấy nhảy từ chảo dầu">she</span> <span class="vocab" data-word-en="jumped" data-word-vn="nhảy" data-pos="verb / động từ" data-def-en="Moved quickly or suddenly; past of jump." data-def-vn="Di chuyển nhanh hoặc đột ngột; quá khứ của jump." data-context-en="jumped from the frying pan into the fire" data-context-vn="nhảy từ chảo dầu vào lửa">jumped</span> <span class="vocab" data-word-en="from" data-word-vn="từ" data-pos="preposition / giới từ" data-def-en="Indicating the starting point." data-def-vn="Chỉ điểm bắt đầu." data-context-en="from the frying pan" data-context-vn="từ chảo dầu">from</span> <span class="vocab" data-word-en="the" data-word-vn="cái" data-pos="determiner / hạn định từ" data-def-en="Specific." data-def-vn="Cụ thể." data-context-en="the frying pan" data-context-vn="chảo dầu">the</span> <span class="vocab" data-word-en="frying" data-word-vn="chiên" data-pos="adjective / tính từ" data-def-en="Related to cooking in hot oil; part of the idiom." data-def-vn="Liên quan đến nấu bằng dầu nóng; phần của thành ngữ." data-context-en="frying pan" data-context-vn="chảo dầu">frying</span> <span class="vocab" data-word-en="pan" data-word-vn="chảo" data-pos="noun / danh từ" data-def-en="A flat cooking vessel; part of the idiom 'out of the frying pan into the fire'." data-def-vn="Một dụng cụ nấu phẳng; phần của thành ngữ 'ra khỏi chảo dầu vào lửa'." data-context-en="frying pan into the fire" data-context-vn="chảo dầu vào lửa">pan</span> <span class="vocab" data-word-en="into" data-word-vn="vào" data-pos="preposition / giới từ" data-def-en="Indicating movement toward the inside." data-def-vn="Chỉ sự di chuyển vào bên trong." data-context-en="into the fire" data-context-vn="vào lửa">into</span> <span class="vocab" data-word-en="the" data-word-vn="cái" data-pos="determiner / hạn định từ" data-def-en="Specific." data-def-vn="Cụ thể." data-context-en="the fire" data-context-vn="lửa">the</span> <span class="vocab" data-word-en="fire" data-word-vn="lửa" data-pos="noun / danh từ" data-def-en="Combustion or a worse situation in the idiom." data-def-vn="Sự cháy hoặc tình huống tồi tệ hơn trong thành ngữ." data-context-en="into the fire" data-context-vn="vào lửa">fire</span>. <span class="vocab" data-word-en="Her" data-word-vn="Của cô ấy" data-pos="pronoun / đại từ" data-def-en="Belonging to Sarah." data-def-vn="Thuộc về Sarah." data-context-en="Her new boss" data-context-vn="Sếp mới của cô ấy">Her</span> <span class="vocab" data-word-en="new" data-word-vn="mới" data-pos="adjective / tính từ" data-def-en="Recently obtained or different." data-def-vn="Mới có được hoặc khác." data-context-en="new boss" data-context-vn="sếp mới">new</span> <span class="vocab" data-word-en="boss" data-word-vn="sếp" data-pos="noun / danh từ" data-def-en="A person in charge of employees." data-def-vn="Người phụ trách nhân viên." data-context-en="new boss was best friends" data-context-vn="sếp mới là bạn thân">boss</span> <span class="vocab" data-word-en="was" data-word-vn="là" data-pos="verb / động từ" data-def-en="Past of be." data-def-vn="Quá khứ của be." data-context-en="was best friends with" data-context-vn="là bạn thân với">was</span> <span class="vocab" data-word-en="best" data-word-vn="thân nhất" data-pos="adjective / tính từ" data-def-en="Of the highest quality or closest." data-def-vn="Có chất lượng cao nhất hoặc thân nhất." data-context-en="best friends" data-context-vn="bạn thân nhất">best</span> <span class="vocab" data-word-en="friends" data-word-vn="bạn" data-pos="noun / danh từ" data-def-en="People with a close relationship." data-def-vn="Những người có mối quan hệ gần gũi." data-context-en="best friends with her old one" data-context-vn="bạn thân với người cũ của cô ấy">friends</span> <span class="vocab" data-word-en="with" data-word-vn="với" data-pos="preposition / giới từ" data-def-en="Indicating association." data-def-vn="Chỉ sự liên kết." data-context-en="friends with her old one" data-context-vn="bạn với người cũ của cô ấy">with</span> <span class="vocab" data-word-en="her" data-word-vn="của cô ấy" data-pos="pronoun / đại từ" data-def-en="Sarah's." data-def-vn="Của Sarah." data-context-en="her old one" data-context-vn="người cũ của cô ấy">her</span> <span class="vocab" data-word-en="old" data-word-vn="cũ" data-pos="adjective / tính từ" data-def-en="Previous; former." data-def-vn="Trước đây; cũ." data-context-en="old one" data-context-vn="người cũ">old</span> <span class="vocab" data-word-en="one" data-word-vn="người" data-pos="pronoun / đại từ" data-def-en="Referring to the previous boss." data-def-vn="Chỉ sếp trước." data-context-en="her old one" data-context-vn="người cũ của cô ấy">one</span>, <span class="vocab" data-word-en="and" data-word-vn="và" data-pos="conjunction / liên từ" data-def-en="Connects clauses." data-def-vn="Nối các mệnh đề." data-context-en="and things didn't get much better" data-context-vn="và mọi thứ không khá hơn nhiều">and</span> <span class="vocab" data-word-en="things" data-word-vn="mọi thứ" data-pos="noun / danh từ" data-def-en="Situations or circumstances." data-def-vn="Tình huống hoặc hoàn cảnh." data-context-en="things didn't get much better" data-context-vn="mọi thứ không khá hơn nhiều">things</span> <span class="vocab" data-word-en="didn't" data-word-vn="không" data-pos="verb / động từ" data-def-en="Did not." data-def-vn="Không." data-context-en="didn't get much better" data-context-vn="không khá hơn nhiều">didn't</span> <span class="vocab" data-word-en="get" data-word-vn="trở nên" data-pos="verb / động từ" data-def-en="Become or arrive at a state." data-def-vn="Trở thành hoặc đạt đến một trạng thái." data-context-en="get much better" data-context-vn="khá hơn nhiều">get</span> <span class="vocab" data-word-en="much" data-word-vn="nhiều" data-pos="adverb / phó từ" data-def-en="To a great extent." data-def-vn="Đến mức độ lớn." data-context-en="much better" data-context-vn="khá hơn nhiều">much</span> <span class="vocab" data-word-en="better" data-word-vn="tốt hơn" data-pos="adjective / tính từ" data-def-en="Of higher quality; comparative of good." data-def-vn="Có chất lượng cao hơn; so sánh của good." data-context-en="much better" data-context-vn="tốt hơn nhiều">better</span>. <span class="vocab" data-word-en="They" data-word-vn="Họ" data-pos="pronoun / đại từ" data-def-en="The new managers/boss." data-def-vn="Các quản lý/sếp mới." data-context-en="They gave her unreasonable tasks" data-context-vn="Họ giao cho cô ấy những nhiệm vụ vô lý">They</span> <span class="vocab" data-word-en="gave" data-word-vn="giao" data-pos="verb / động từ" data-def-en="Provided or assigned; past of give." data-def-vn="Cung cấp hoặc giao; quá khứ của give." data-context-en="gave her unreasonable tasks" data-context-vn="giao cho cô ấy những nhiệm vụ vô lý">gave</span> <span class="vocab" data-word-en="her" data-word-vn="cô ấy" data-pos="pronoun / đại từ" data-def-en="Sarah." data-def-vn="Sarah." data-context-en="gave her unreasonable tasks" data-context-vn="giao cho cô ấy những nhiệm vụ vô lý">her</span> <span class="vocab" data-word-en="unreasonable" data-word-vn="vô lý" data-pos="adjective / tính từ" data-def-en="Not fair or sensible; excessive." data-def-vn="Không công bằng hoặc hợp lý; quá mức." data-context-en="unreasonable tasks" data-context-vn="nhiệm vụ vô lý">unreasonable</span> <span class="vocab" data-word-en="tasks" data-word-vn="nhiệm vụ" data-pos="noun / danh từ" data-def-en="Pieces of work to be done." data-def-vn="Những phần công việc cần làm." data-context-en="unreasonable tasks" data-context-vn="nhiệm vụ vô lý">tasks</span> <span class="vocab" data-word-en="and" data-word-vn="và" data-pos="conjunction / liên từ" data-def-en="Connects." data-def-vn="Nối." data-context-en="and treated her unfairly" data-context-vn="và đối xử với cô ấy không công bằng">and</span> <span class="vocab" data-word-en="treated" data-word-vn="đối xử" data-pos="verb / động từ" data-def-en="Behaved toward; past of treat." data-def-vn="Cư xử với; quá khứ của treat." data-context-en="treated her unfairly" data-context-vn="đối xử với cô ấy không công bằng">treated</span> <span class="vocab" data-word-en="her" data-word-vn="cô ấy" data-pos="pronoun / đại từ" data-def-en="Sarah." data-def-vn="Sarah." data-context-en="treated her unfairly" data-context-vn="đối xử với cô ấy không công bằng">her</span> <span class="vocab" data-word-en="unfairly" data-word-vn="không công bằng" data-pos="adverb / phó từ" data-def-en="In a way that is not just or equitable." data-def-vn="Theo cách không công bằng hoặc bình đẳng." data-context-en="treated her unfairly" data-context-vn="đối xử với cô ấy không công bằng">unfairly</span>. <span class="vocab" data-word-en="Since" data-word-vn="Vì" data-pos="conjunction / liên từ" data-def-en="Because; given that." data-def-vn="Bởi vì; do." data-context-en="Since firing her would be difficult" data-context-vn="Vì sa thải cô ấy sẽ khó">Since</span> <span class="vocab" data-word-en="firing" data-word-vn="sa thải" data-pos="verb / động từ" data-def-en="Dismissing from a job; gerund of fire." data-def-vn="Sa thải khỏi công việc; danh động từ của fire." data-context-en="firing her would be difficult" data-context-vn="sa thải cô ấy sẽ khó">firing</span> <span class="vocab" data-word-en="her" data-word-vn="cô ấy" data-pos="pronoun / đại từ" data-def-en="Sarah." data-def-vn="Sarah." data-context-en="firing her" data-context-vn="sa thải cô ấy">her</span> <span class="vocab" data-word-en="would" data-word-vn="sẽ" data-pos="verb / động từ" data-def-en="Expressing conditional or future in the past." data-def-vn="Biểu thị điều kiện hoặc tương lai trong quá khứ." data-context-en="would be difficult" data-context-vn="sẽ khó">would</span> <span class="vocab" data-word-en="be" data-word-vn="là" data-pos="verb / động từ" data-def-en="Exist or occur as." data-def-vn="Tồn tại hoặc xảy ra như." data-context-en="be difficult" data-context-vn="là khó">be</span> <span class="vocab" data-word-en="difficult" data-word-vn="khó" data-pos="adjective / tính từ" data-def-en="Hard to do or deal with." data-def-vn="Khó làm hoặc xử lý." data-context-en="would be difficult" data-context-vn="sẽ khó">difficult</span>, <span class="vocab" data-word-en="so" data-word-vn="vì vậy" data-pos="conjunction / liên từ" data-def-en="Therefore; as a result." data-def-vn="Do đó; như kết quả." data-context-en="so they mistreated her" data-context-vn="vì vậy họ ngược đãi cô ấy">so</span> <span class="vocab" data-word-en="they" data-word-vn="họ" data-pos="pronoun / đại từ" data-def-en="The bosses." data-def-vn="Các sếp." data-context-en="they mistreated her" data-context-vn="họ ngược đãi cô ấy">they</span> <span class="vocab" data-word-en="mistreated" data-word-vn="ngược đãi" data-pos="verb / động từ" data-def-en="Treated badly or unfairly; past of mistreat." data-def-vn="Đối xử tệ hoặc không công bằng; quá khứ của mistreat." data-context-en="mistreated her" data-context-vn="ngược đãi cô ấy">mistreated</span> <span class="vocab" data-word-en="her" data-word-vn="cô ấy" data-pos="pronoun / đại từ" data-def-en="Sarah." data-def-vn="Sarah." data-context-en="mistreated her" data-context-vn="ngược đãi cô ấy">her</span>, <span class="vocab" data-word-en="hoping" data-word-vn="hy vọng" data-pos="verb / động từ" data-def-en="Wanting or expecting; gerund of hope." data-def-vn="Muốn hoặc mong đợi; danh động từ của hope." data-context-en="hoping she would eventually quit" data-context-vn="hy vọng cô ấy cuối cùng sẽ nghỉ việc">hoping</span> <span class="vocab" data-word-en="she" data-word-vn="cô ấy" data-pos="pronoun / đại từ" data-def-en="Sarah." data-def-vn="Sarah." data-context-en="she would eventually quit" data-context-vn="cô ấy cuối cùng sẽ nghỉ việc">she</span> <span class="vocab" data-word-en="would" data-word-vn="sẽ" data-pos="verb / động từ" data-def-en="Expressing future or intention." data-def-vn="Biểu thị tương lai hoặc ý định." data-context-en="would eventually quit" data-context-vn="sẽ cuối cùng nghỉ việc">would</span> <span class="vocab" data-word-en="eventually" data-word-vn="cuối cùng" data-pos="adverb / phó từ" data-def-en="In the end; after a period of time." data-def-vn="Cuối cùng; sau một khoảng thời gian." data-context-en="eventually quit on her own" data-context-vn="cuối cùng nghỉ việc theo ý mình">eventually</span> <span class="vocab" data-word-en="quit" data-word-vn="nghỉ việc" data-pos="verb / động từ" data-def-en="Leave a job voluntarily." data-def-vn="Rời bỏ công việc một cách tự nguyện." data-context-en="quit on her own" data-context-vn="nghỉ việc theo ý mình">quit</span> <span class="vocab" data-word-en="on" data-word-vn="theo" data-pos="preposition / giới từ" data-def-en="Indicating basis or manner." data-def-vn="Chỉ cơ sở hoặc cách thức." data-context-en="on her own" data-context-vn="theo ý mình">on</span> <span class="vocab" data-word-en="her" data-word-vn="của cô ấy" data-pos="pronoun / đại từ" data-def-en="Sarah's." data-def-vn="Của Sarah." data-context-en="her own" data-context-vn="ý mình">her</span> <span class="vocab" data-word-en="own" data-word-vn="riêng" data-pos="adjective / tính từ" data-def-en="By herself; independently." data-def-vn="Tự mình; độc lập." data-context-en="on her own" data-context-vn="theo ý mình">own</span>.
+</p>
+<p>
+<span class="vocab" data-word-en="Finally" data-word-vn="Cuối cùng" data-pos="adverb / phó từ" data-def-en="After a long time; at last." data-def-vn="Sau một thời gian dài; cuối cùng." data-context-en="Finally, Sarah had had enough" data-context-vn="Cuối cùng, Sarah đã chịu đủ">Finally</span>, Sarah <span class="vocab" data-word-en="had" data-word-vn="đã" data-pos="verb / động từ" data-def-en="Past of have; experienced." data-def-vn="Quá khứ của have; trải qua." data-context-en="had had enough" data-context-vn="đã chịu đủ">had</span> <span class="vocab" data-word-en="had" data-word-vn="chịu" data-pos="verb / động từ" data-def-en="Experienced; past participle of have in 'had enough'." data-def-vn="Trải qua; quá khứ phân từ của have trong 'had enough'." data-context-en="had enough" data-context-vn="chịu đủ">had</span> <span class="vocab" data-word-en="enough" data-word-vn="đủ" data-pos="determiner / hạn định từ" data-def-en="As much or as many as required; sufficient." data-def-vn="Nhiều như cần thiết; đủ." data-context-en="had enough" data-context-vn="chịu đủ">enough</span>. <span class="vocab" data-word-en="She" data-word-vn="Cô ấy" data-pos="pronoun / đại từ" data-def-en="Sarah." data-def-vn="Sarah." data-context-en="She decided to leave" data-context-vn="Cô ấy quyết định rời đi">She</span> <span class="vocab" data-word-en="decided" data-word-vn="quyết định" data-pos="verb / động từ" data-def-en="Made a choice; past of decide." data-def-vn="Đưa ra lựa chọn; quá khứ của decide." data-context-en="decided to leave" data-context-vn="quyết định rời đi">decided</span> <span class="vocab" data-word-en="to" data-word-vn="để" data-pos="preposition / giới từ" data-def-en="Infinitive marker." data-def-vn="Dấu hiệu động từ nguyên mẫu." data-context-en="to leave and focus" data-context-vn="để rời đi và tập trung">to</span> <span class="vocab" data-word-en="leave" data-word-vn="rời đi" data-pos="verb / động từ" data-def-en="Go away from a place or job." data-def-vn="Đi khỏi một nơi hoặc công việc." data-context-en="leave and focus on herself" data-context-vn="rời đi và tập trung vào bản thân">leave</span> <span class="vocab" data-word-en="and" data-word-vn="và" data-pos="conjunction / liên từ" data-def-en="Connects." data-def-vn="Nối." data-context-en="and focus on herself" data-context-vn="và tập trung vào bản thân">and</span> <span class="vocab" data-word-en="focus" data-word-vn="tập trung" data-pos="verb / động từ" data-def-en="Concentrate attention or effort." data-def-vn="Tập trung sự chú ý hoặc nỗ lực." data-context-en="focus on herself" data-context-vn="tập trung vào bản thân">focus</span> <span class="vocab" data-word-en="on" data-word-vn="vào" data-pos="preposition / giới từ" data-def-en="Indicating the object of attention." data-def-vn="Chỉ đối tượng của sự chú ý." data-context-en="focus on herself" data-context-vn="tập trung vào bản thân">on</span> <span class="vocab" data-word-en="herself" data-word-vn="bản thân" data-pos="pronoun / đại từ" data-def-en="Reflexive form of she; her own self." data-def-vn="Dạng phản thân của she; chính bản thân cô ấy." data-context-en="focus on herself" data-context-vn="tập trung vào bản thân">herself</span>.
+</p>
+<p>
+<span class="vocab" data-word-en="Getting" data-word-vn="Vượt qua" data-pos="verb / động từ" data-def-en="Recovering from; gerund of get." data-def-vn="Hồi phục từ; danh động từ của get." data-context-en="Getting over a stressful job" data-context-vn="Vượt qua một công việc căng thẳng">Getting</span> <span class="vocab" data-word-en="over" data-word-vn="qua" data-pos="preposition / giới từ" data-def-en="Used in 'get over' meaning recover from." data-def-vn="Dùng trong 'get over' nghĩa vượt qua." data-context-en="Getting over a stressful job" data-context-vn="Vượt qua một công việc căng thẳng">over</span> <span class="vocab" data-word-en="a" data-word-vn="một" data-pos="determiner / hạn định từ" data-def-en="Indefinite." data-def-vn="Không xác định." data-context-en="a stressful job" data-context-vn="một công việc căng thẳng">a</span> <span class="vocab" data-word-en="stressful" data-word-vn="căng thẳng" data-pos="adjective / tính từ" data-def-en="Causing mental or emotional strain." data-def-vn="Gây căng thẳng tinh thần hoặc cảm xúc." data-context-en="a stressful job" data-context-vn="một công việc căng thẳng">stressful</span> <span class="vocab" data-word-en="job" data-word-vn="công việc" data-pos="noun / danh từ" data-def-en="Employment or work." data-def-vn="Việc làm hoặc công việc." data-context-en="stressful job takes time" data-context-vn="công việc căng thẳng cần thời gian">job</span> <span class="vocab" data-word-en="takes" data-word-vn="cần" data-pos="verb / động từ" data-def-en="Requires; present of take." data-def-vn="Yêu cầu; hiện tại của take." data-context-en="takes time" data-context-vn="cần thời gian">takes</span> <span class="vocab" data-word-en="time" data-word-vn="thời gian" data-pos="noun / danh từ" data-def-en="A period during which something happens." data-def-vn="Một khoảng thời gian trong đó điều gì xảy ra." data-context-en="takes time" data-context-vn="cần thời gian">time</span>. Sarah <span class="vocab" data-word-en="enjoyed" data-word-vn="thưởng thức" data-pos="verb / động từ" data-def-en="Took pleasure in; past of enjoy." data-def-vn="Tận hưởng; quá khứ của enjoy." data-context-en="enjoyed long naps" data-context-vn="thưởng thức những giấc ngủ dài">enjoyed</span> <span class="vocab" data-word-en="long" data-word-vn="dài" data-pos="adjective / tính từ" data-def-en="Extending a great distance or time." data-def-vn="Kéo dài khoảng cách hoặc thời gian lớn." data-context-en="long naps" data-context-vn="giấc ngủ dài">long</span> <span class="vocab" data-word-en="naps" data-word-vn="giấc ngủ ngắn" data-pos="noun / danh từ" data-def-en="Short periods of sleep during the day." data-def-vn="Những khoảng thời gian ngủ ngắn trong ngày." data-context-en="long naps" data-context-vn="giấc ngủ dài">naps</span>, <span class="vocab" data-word-en="stopped" data-word-vn="ngừng" data-pos="verb / động từ" data-def-en="Ceased; past of stop." data-def-vn="Dừng lại; quá khứ của stop." data-context-en="stopped checking her phone" data-context-vn="ngừng kiểm tra điện thoại">stopped</span> <span class="vocab" data-word-en="checking" data-word-vn="kiểm tra" data-pos="verb / động từ" data-def-en="Looking at or examining; gerund of check." data-def-vn="Nhìn hoặc kiểm tra; danh động từ của check." data-context-en="checking her phone every five minutes" data-context-vn="kiểm tra điện thoại mỗi năm phút">checking</span> <span class="vocab" data-word-en="her" data-word-vn="của cô ấy" data-pos="pronoun / đại từ" data-def-en="Sarah's." data-def-vn="Của Sarah." data-context-en="her phone" data-context-vn="điện thoại của cô ấy">her</span> <span class="vocab" data-word-en="phone" data-word-vn="điện thoại" data-pos="noun / danh từ" data-def-en="A mobile telephone." data-def-vn="Một điện thoại di động." data-context-en="her phone every five minutes" data-context-vn="điện thoại mỗi năm phút">phone</span> <span class="vocab" data-word-en="every" data-word-vn="mỗi" data-pos="determiner / hạn định từ" data-def-en="Each; all of a series." data-def-vn="Mỗi; tất cả trong một chuỗi." data-context-en="every five minutes" data-context-vn="mỗi năm phút">every</span> <span class="vocab" data-word-en="five" data-word-vn="năm" data-pos="numeral / số từ" data-def-en="The number 5." data-def-vn="Số 5." data-context-en="five minutes" data-context-vn="năm phút">five</span> <span class="vocab" data-word-en="minutes" data-word-vn="phút" data-pos="noun / danh từ" data-def-en="Units of time equal to 60 seconds." data-def-vn="Đơn vị thời gian bằng 60 giây." data-context-en="every five minutes" data-context-vn="mỗi năm phút">minutes</span>, <span class="vocab" data-word-en="and" data-word-vn="và" data-pos="conjunction / liên từ" data-def-en="Connects." data-def-vn="Nối." data-context-en="and worked to get through lunch" data-context-vn="và cố gắng vượt qua bữa trưa">and</span> <span class="vocab" data-word-en="worked" data-word-vn="cố gắng" data-pos="verb / động từ" data-def-en="Made efforts; past of work." data-def-vn="Nỗ lực; quá khứ của work." data-context-en="worked to get through lunch" data-context-vn="cố gắng vượt qua bữa trưa">worked</span> <span class="vocab" data-word-en="to" data-word-vn="để" data-pos="preposition / giới từ" data-def-en="Infinitive." data-def-vn="Nguyên mẫu." data-context-en="to get through lunch" data-context-vn="để vượt qua bữa trưa">to</span> <span class="vocab" data-word-en="get" data-word-vn="vượt" data-pos="verb / động từ" data-def-en="Manage to do; part of 'get through'." data-def-vn="Quản lý để làm; phần của 'get through'." data-context-en="get through lunch without crying" data-context-vn="vượt qua bữa trưa mà không khóc">get</span> <span class="vocab" data-word-en="through" data-word-vn="qua" data-pos="preposition / giới từ" data-def-en="From one side to the other; complete." data-def-vn="Từ bên này sang bên kia; hoàn thành." data-context-en="get through lunch" data-context-vn="vượt qua bữa trưa">through</span> <span class="vocab" data-word-en="lunch" data-word-vn="bữa trưa" data-pos="noun / danh từ" data-def-en="A meal eaten in the middle of the day." data-def-vn="Bữa ăn vào giữa ngày." data-context-en="through lunch without crying" data-context-vn="qua bữa trưa mà không khóc">lunch</span> <span class="vocab" data-word-en="without" data-word-vn="mà không" data-pos="preposition / giới từ" data-def-en="Not having or doing." data-def-vn="Không có hoặc không làm." data-context-en="without crying" data-context-vn="mà không khóc">without</span> <span class="vocab" data-word-en="crying" data-word-vn="khóc" data-pos="verb / động từ" data-def-en="Shedding tears; gerund of cry." data-def-vn="Rơi nước mắt; danh động từ của cry." data-context-en="without crying" data-context-vn="mà không khóc">crying</span>. <span class="vocab" data-word-en="Slowly" data-word-vn="Từ từ" data-pos="adverb / phó từ" data-def-en="At a slow pace; gradually." data-def-vn="Với tốc độ chậm; dần dần." data-context-en="Slowly, she started smiling again" data-context-vn="Từ từ, cô ấy bắt đầu mỉm cười trở lại">Slowly</span>, <span class="vocab" data-word-en="she" data-word-vn="cô ấy" data-pos="pronoun / đại từ" data-def-en="Sarah." data-def-vn="Sarah." data-context-en="she started smiling again" data-context-vn="cô ấy bắt đầu mỉm cười trở lại">she</span> <span class="vocab" data-word-en="started" data-word-vn="bắt đầu" data-pos="verb / động từ" data-def-en="Began; past of start." data-def-vn="Bắt đầu; quá khứ của start." data-context-en="started smiling again" data-context-vn="bắt đầu mỉm cười trở lại">started</span> <span class="vocab" data-word-en="smiling" data-word-vn="mỉm cười" data-pos="verb / động từ" data-def-en="Forming a smile; gerund of smile." data-def-vn="Tạo nụ cười; danh động từ của smile." data-context-en="smiling again" data-context-vn="mỉm cười trở lại">smiling</span> <span class="vocab" data-word-en="again" data-word-vn="trở lại" data-pos="adverb / phó từ" data-def-en="Once more; another time." data-def-vn="Một lần nữa; lần khác." data-context-en="smiling again" data-context-vn="mỉm cười trở lại">again</span>.
+</p>
+<p>
+<span class="vocab" data-word-en="Meanwhile" data-word-vn="Trong khi đó" data-pos="adverb / phó từ" data-def-en="At the same time; in the intervening period." data-def-vn="Cùng lúc; trong khoảng thời gian xen giữa." data-context-en="Meanwhile, karma struck quickly" data-context-vn="Trong khi đó, nghiệp báo ập đến nhanh chóng">Meanwhile</span>, <span class="vocab" data-word-en="karma" data-word-vn="nghiệp báo" data-pos="noun / danh từ" data-def-en="The spiritual principle of cause and effect; fate as a result of actions." data-def-vn="Nguyên tắc tâm linh về nhân quả; số phận như kết quả của hành động." data-context-en="karma struck quickly" data-context-vn="nghiệp báo ập đến nhanh chóng">karma</span> <span class="vocab" data-word-en="struck" data-word-vn="ập đến" data-pos="verb / động từ" data-def-en="Hit or affected suddenly; past of strike." data-def-vn="Đánh hoặc ảnh hưởng đột ngột; quá khứ của strike." data-context-en="karma struck quickly" data-context-vn="nghiệp báo ập đến nhanh chóng">struck</span> <span class="vocab" data-word-en="quickly" data-word-vn="nhanh chóng" data-pos="adverb / phó từ" data-def-en="At a fast speed; soon." data-def-vn="Với tốc độ nhanh; sớm." data-context-en="struck quickly at her old company" data-context-vn="ập đến nhanh chóng tại công ty cũ của cô ấy">quickly</span> <span class="vocab" data-word-en="at" data-word-vn="tại" data-pos="preposition / giới từ" data-def-en="Indicating location." data-def-vn="Chỉ vị trí." data-context-en="at her old company" data-context-vn="tại công ty cũ của cô ấy">at</span> <span class="vocab" data-word-en="her" data-word-vn="của cô ấy" data-pos="pronoun / đại từ" data-def-en="Sarah's." data-def-vn="Của Sarah." data-context-en="her old company" data-context-vn="công ty cũ của cô ấy">her</span> <span class="vocab" data-word-en="old" data-word-vn="cũ" data-pos="adjective / tính từ" data-def-en="Former; previous." data-def-vn="Trước đây; cũ." data-context-en="old company" data-context-vn="công ty cũ">old</span> <span class="vocab" data-word-en="company" data-word-vn="công ty" data-pos="noun / danh từ" data-def-en="A business organization." data-def-vn="Một tổ chức kinh doanh." data-context-en="old company" data-context-vn="công ty cũ">company</span>. <span class="vocab" data-word-en="Her" data-word-vn="Của cô ấy" data-pos="pronoun / đại từ" data-def-en="Sarah's." data-def-vn="Của Sarah." data-context-en="Her former boss" data-context-vn="Sếp cũ của cô ấy">Her</span> <span class="vocab" data-word-en="former" data-word-vn="cũ" data-pos="adjective / tính từ" data-def-en="Having previously been; past." data-def-vn="Đã từng là trước đây; quá khứ." data-context-en="former boss" data-context-vn="sếp cũ">former</span> <span class="vocab" data-word-en="boss" data-word-vn="sếp" data-pos="noun / danh từ" data-def-en="Previous superior." data-def-vn="Cấp trên trước đây." data-context-en="former boss had to hire" data-context-vn="sếp cũ phải thuê">boss</span> <span class="vocab" data-word-en="had" data-word-vn="phải" data-pos="verb / động từ" data-def-en="Was required; past of have." data-def-vn="Bị yêu cầu; quá khứ của have." data-context-en="had to hire three people" data-context-vn="phải thuê ba người">had</span> <span class="vocab" data-word-en="to" data-word-vn="phải" data-pos="preposition / giới từ" data-def-en="Expressing necessity." data-def-vn="Biểu thị sự cần thiết." data-context-en="to hire three people" data-context-vn="phải thuê ba người">to</span> <span class="vocab" data-word-en="hire" data-word-vn="thuê" data-pos="verb / động từ" data-def-en="Employ someone for wages." data-def-vn="Tuyển dụng ai đó để trả lương." data-context-en="hire three people" data-context-vn="thuê ba người">hire</span> <span class="vocab" data-word-en="three" data-word-vn="ba" data-pos="numeral / số từ" data-def-en="The number 3." data-def-vn="Số 3." data-context-en="three people" data-context-vn="ba người">three</span> <span class="vocab" data-word-en="people" data-word-vn="người" data-pos="noun / danh từ" data-def-en="Human beings." data-def-vn="Con người." data-context-en="three people to handle" data-context-vn="ba người để xử lý">people</span> <span class="vocab" data-word-en="to" data-word-vn="để" data-pos="preposition / giới từ" data-def-en="Indicating purpose." data-def-vn="Chỉ mục đích." data-context-en="to handle the workload" data-context-vn="để xử lý khối lượng công việc">to</span> <span class="vocab" data-word-en="handle" data-word-vn="xử lý" data-pos="verb / động từ" data-def-en="Manage or deal with." data-def-vn="Quản lý hoặc đối phó với." data-context-en="handle the workload" data-context-vn="xử lý khối lượng công việc">handle</span> <span class="vocab" data-word-en="the" data-word-vn="cái" data-pos="determiner / hạn định từ" data-def-en="Specific." data-def-vn="Cụ thể." data-context-en="the workload" data-context-vn="khối lượng công việc">the</span> <span class="vocab" data-word-en="workload" data-word-vn="khối lượng công việc" data-pos="noun / danh từ" data-def-en="The amount of work to be done." data-def-vn="Lượng công việc cần phải làm." data-context-en="the workload Sarah had been doing" data-context-vn="khối lượng công việc Sarah đã đang làm">workload</span> Sarah <span class="vocab" data-word-en="had" data-word-vn="đã" data-pos="verb / động từ" data-def-en="Past perfect auxiliary." data-def-vn="Trợ động từ quá khứ hoàn thành." data-context-en="had been doing" data-context-vn="đã đang làm">had</span> <span class="vocab" data-word-en="been" data-word-vn="đang" data-pos="verb / động từ" data-def-en="Past participle of be; continuous aspect." data-def-vn="Quá khứ phân từ của be; thể tiếp diễn." data-context-en="had been doing" data-context-vn="đã đang làm">been</span> <span class="vocab" data-word-en="doing" data-word-vn="làm" data-pos="verb / động từ" data-def-en="Performing; gerund/participle of do." data-def-vn="Thực hiện; danh động từ/phân từ của do." data-context-en="had been doing" data-context-vn="đã đang làm">doing</span>. <span class="vocab" data-word-en="Clients" data-word-vn="Khách hàng" data-pos="noun / danh từ" data-def-en="Customers of a business." data-def-vn="Khách hàng của một doanh nghiệp." data-context-en="Clients and talented employees" data-context-vn="Khách hàng và nhân viên tài năng">Clients</span> <span class="vocab" data-word-en="and" data-word-vn="và" data-pos="conjunction / liên từ" data-def-en="Connects." data-def-vn="Nối." data-context-en="and talented employees kept leaving" data-context-vn="và nhân viên tài năng tiếp tục rời đi">and</span> <span class="vocab" data-word-en="talented" data-word-vn="tài năng" data-pos="adjective / tính từ" data-def-en="Having natural ability or skill." data-def-vn="Có khả năng hoặc kỹ năng tự nhiên." data-context-en="talented employees" data-context-vn="nhân viên tài năng">talented</span> <span class="vocab" data-word-en="employees" data-word-vn="nhân viên" data-pos="noun / danh từ" data-def-en="People who work for a company." data-def-vn="Những người làm việc cho một công ty." data-context-en="talented employees kept leaving" data-context-vn="nhân viên tài năng tiếp tục rời đi">employees</span> <span class="vocab" data-word-en="kept" data-word-vn="tiếp tục" data-pos="verb / động từ" data-def-en="Continued; past of keep." data-def-vn="Tiếp tục; quá khứ của keep." data-context-en="kept leaving" data-context-vn="tiếp tục rời đi">kept</span> <span class="vocab" data-word-en="leaving" data-word-vn="rời đi" data-pos="verb / động từ" data-def-en="Going away; gerund of leave." data-def-vn="Đi khỏi; danh động từ của leave." data-context-en="kept leaving" data-context-vn="tiếp tục rời đi">leaving</span>. <span class="vocab" data-word-en="Everyone" data-word-vn="Mọi người" data-pos="pronoun / đại từ" data-def-en="Every person." data-def-vn="Mọi người." data-context-en="Everyone finally saw" data-context-vn="Mọi người cuối cùng đã thấy">Everyone</span> <span class="vocab" data-word-en="finally" data-word-vn="cuối cùng" data-pos="adverb / phó từ" data-def-en="At last." data-def-vn="Cuối cùng." data-context-en="finally saw how incompetent" data-context-vn="cuối cùng thấy sự bất tài">finally</span> <span class="vocab" data-word-en="saw" data-word-vn="thấy" data-pos="verb / động từ" data-def-en="Perceived; past of see." data-def-vn="Nhận thức; quá khứ của see." data-context-en="saw how incompetent the boss" data-context-vn="thấy sếp bất tài như thế nào">saw</span> <span class="vocab" data-word-en="how" data-word-vn="như thế nào" data-pos="adverb / phó từ" data-def-en="In what way; the manner in which." data-def-vn="Theo cách nào; cách thức." data-context-en="how incompetent the boss really was" data-context-vn="sếp bất tài như thế nào thật sự">how</span> <span class="vocab" data-word-en="incompetent" data-word-vn="bất tài" data-pos="adjective / tính từ" data-def-en="Not having the necessary skills or ability." data-def-vn="Không có kỹ năng hoặc khả năng cần thiết." data-context-en="incompetent the boss really was" data-context-vn="sếp bất tài thật sự">incompetent</span> <span class="vocab" data-word-en="the" data-word-vn="cái" data-pos="determiner / hạn định từ" data-def-en="Specific." data-def-vn="Cụ thể." data-context-en="the boss" data-context-vn="sếp">the</span> <span class="vocab" data-word-en="boss" data-word-vn="sếp" data-pos="noun / danh từ" data-def-en="The person in charge." data-def-vn="Người phụ trách." data-context-en="the boss really was" data-context-vn="sếp thật sự">boss</span> <span class="vocab" data-word-en="really" data-word-vn="thật sự" data-pos="adverb / phó từ" data-def-en="In actual fact; truly." data-def-vn="Thực tế; đúng là." data-context-en="really was" data-context-vn="thật sự">really</span> <span class="vocab" data-word-en="was" data-word-vn="là" data-pos="verb / động từ" data-def-en="Past of be." data-def-vn="Quá khứ của be." data-context-en="really was" data-context-vn="thật sự là">was</span>.
+</p>
+<p>
+<span class="vocab" data-word-en="Sometimes" data-word-vn="Đôi khi" data-pos="adverb / phó từ" data-def-en="Occasionally; at times." data-def-vn="Thỉnh thoảng; vào những lúc." data-context-en="Sometimes, leaving a difficult workplace" data-context-vn="Đôi khi, rời bỏ một nơi làm việc khó khăn">Sometimes</span>, <span class="vocab" data-word-en="leaving" data-word-vn="rời bỏ" data-pos="verb / động từ" data-def-en="Going away from; gerund of leave." data-def-vn="Đi khỏi; danh động từ của leave." data-context-en="leaving a difficult workplace" data-context-vn="rời bỏ một nơi làm việc khó khăn">leaving</span> <span class="vocab" data-word-en="a" data-word-vn="một" data-pos="determiner / hạn định từ" data-def-en="Indefinite." data-def-vn="Không xác định." data-context-en="a difficult workplace" data-context-vn="một nơi làm việc khó khăn">a</span> <span class="vocab" data-word-en="difficult" data-word-vn="khó khăn" data-pos="adjective / tính từ" data-def-en="Hard to deal with or endure." data-def-vn="Khó đối phó hoặc chịu đựng." data-context-en="difficult workplace" data-context-vn="nơi làm việc khó khăn">difficult</span> <span class="vocab" data-word-en="workplace" data-word-vn="nơi làm việc" data-pos="noun / danh từ" data-def-en="A place where people work." data-def-vn="Nơi mọi người làm việc." data-context-en="difficult workplace isn't giving up" data-context-vn="nơi làm việc khó khăn không phải là bỏ cuộc">workplace</span> <span class="vocab" data-word-en="isn't" data-word-vn="không phải" data-pos="verb / động từ" data-def-en="Contraction of is not." data-def-vn="Dạng rút gọn của is not." data-context-en="isn't giving up" data-context-vn="không phải là bỏ cuộc">isn't</span> <span class="vocab" data-word-en="giving" data-word-vn="bỏ" data-pos="verb / động từ" data-def-en="Part of 'giving up' meaning surrendering." data-def-vn="Phần của 'giving up' nghĩa đầu hàng." data-context-en="giving up" data-context-vn="bỏ cuộc">giving</span> <span class="vocab" data-word-en="up" data-word-vn="cuộc" data-pos="adverb / phó từ" data-def-en="Used in phrasal verb 'give up'." data-def-vn="Dùng trong cụm động từ 'give up'." data-context-en="giving up" data-context-vn="bỏ cuộc">up</span>. <span class="vocab" data-word-en="It's" data-word-vn="Đó là" data-pos="verb / động từ" data-def-en="Contraction of it is." data-def-vn="Dạng rút gọn của it is." data-context-en="It's knowing your worth" data-context-vn="Đó là biết giá trị của bạn">It's</span> <span class="vocab" data-word-en="knowing" data-word-vn="biết" data-pos="verb / động từ" data-def-en="Being aware of; gerund of know." data-def-vn="Nhận thức được; danh động từ của know." data-context-en="knowing your worth" data-context-vn="biết giá trị của bạn">knowing</span> <span class="vocab" data-word-en="your" data-word-vn="của bạn" data-pos="pronoun / đại từ" data-def-en="Belonging to the person addressed." data-def-vn="Thuộc về người được nói tới." data-context-en="your worth" data-context-vn="giá trị của bạn">your</span> <span class="vocab" data-word-en="worth" data-word-vn="giá trị" data-pos="noun / danh từ" data-def-en="The value of someone or something." data-def-vn="Giá trị của ai đó hoặc cái gì." data-context-en="knowing your worth" data-context-vn="biết giá trị của bạn">worth</span> <span class="vocab" data-word-en="and" data-word-vn="và" data-pos="conjunction / liên từ" data-def-en="Connects." data-def-vn="Nối." data-context-en="and choosing a healthier environment" data-context-vn="và chọn một môi trường lành mạnh hơn">and</span> <span class="vocab" data-word-en="choosing" data-word-vn="chọn" data-pos="verb / động từ" data-def-en="Selecting; gerund of choose." data-def-vn="Lựa chọn; danh động từ của choose." data-context-en="choosing a healthier environment" data-context-vn="chọn một môi trường lành mạnh hơn">choosing</span> <span class="vocab" data-word-en="a" data-word-vn="một" data-pos="determiner / hạn định từ" data-def-en="Indefinite." data-def-vn="Không xác định." data-context-en="a healthier environment" data-context-vn="một môi trường lành mạnh hơn">a</span> <span class="vocab" data-word-en="healthier" data-word-vn="lành mạnh hơn" data-pos="adjective / tính từ" data-def-en="More beneficial to health or well-being; comparative of healthy." data-def-vn="Có lợi hơn cho sức khỏe hoặc phúc lợi; so sánh của healthy." data-context-en="a healthier environment" data-context-vn="một môi trường lành mạnh hơn">healthier</span> <span class="vocab" data-word-en="environment" data-word-vn="môi trường" data-pos="noun / danh từ" data-def-en="The surroundings or conditions in which a person lives or works." data-def-vn="Môi trường xung quanh hoặc điều kiện mà một người sống hoặc làm việc." data-context-en="a healthier environment" data-context-vn="một môi trường lành mạnh hơn">environment</span>.
+</p>
+<p>
+<span class="vocab" data-word-en="When" data-word-vn="Khi" data-pos="conjunction / liên từ" data-def-en="At the time that." data-def-vn="Vào lúc mà." data-context-en="When a bad boss pushes" data-context-vn="Khi một sếp xấu đẩy">When</span> <span class="vocab" data-word-en="a" data-word-vn="một" data-pos="determiner / hạn định từ" data-def-en="Indefinite." data-def-vn="Không xác định." data-context-en="a bad boss" data-context-vn="một sếp xấu">a</span> <span class="vocab" data-word-en="bad" data-word-vn="xấu" data-pos="adjective / tính từ" data-def-en="Of poor quality; not good." data-def-vn="Chất lượng kém; không tốt." data-context-en="a bad boss" data-context-vn="một sếp xấu">bad</span> <span class="vocab" data-word-en="boss" data-word-vn="sếp" data-pos="noun / danh từ" data-def-en="A superior who is unkind or incompetent." data-def-vn="Cấp trên không tử tế hoặc bất tài." data-context-en="bad boss pushes a good employee" data-context-vn="sếp xấu đẩy một nhân viên tốt">boss</span> <span class="vocab" data-word-en="pushes" data-word-vn="đẩy" data-pos="verb / động từ" data-def-en="Forces or urges; present of push." data-def-vn="Ép buộc hoặc thúc đẩy; hiện tại của push." data-context-en="pushes a good employee out" data-context-vn="đẩy một nhân viên tốt ra ngoài">pushes</span> <span class="vocab" data-word-en="a" data-word-vn="một" data-pos="determiner / hạn định từ" data-def-en="Indefinite." data-def-vn="Không xác định." data-context-en="a good employee" data-context-vn="một nhân viên tốt">a</span> <span class="vocab" data-word-en="good" data-word-vn="tốt" data-pos="adjective / tính từ" data-def-en="Of high quality or moral standard." data-def-vn="Có chất lượng cao hoặc tiêu chuẩn đạo đức." data-context-en="a good employee" data-context-vn="một nhân viên tốt">good</span> <span class="vocab" data-word-en="employee" data-word-vn="nhân viên" data-pos="noun / danh từ" data-def-en="A person who works for someone else." data-def-vn="Một người làm việc cho người khác." data-context-en="good employee out" data-context-vn="nhân viên tốt ra ngoài">employee</span> <span class="vocab" data-word-en="out" data-word-vn="ra ngoài" data-pos="adverb / phó từ" data-def-en="Away from the inside; forced to leave." data-def-vn="Xa khỏi bên trong; buộc phải rời đi." data-context-en="pushes ... out" data-context-vn="đẩy ... ra ngoài">out</span>, <span class="vocab" data-word-en="it" data-word-vn="nó" data-pos="pronoun / đại từ" data-def-en="Refers to the situation." data-def-vn="Chỉ tình huống." data-context-en="it doesn't mean the employee has failed" data-context-vn="nó không có nghĩa là nhân viên đã thất bại">it</span> <span class="vocab" data-word-en="doesn't" data-word-vn="không" data-pos="verb / động từ" data-def-en="Contraction of does not." data-def-vn="Dạng rút gọn của does not." data-context-en="doesn't mean" data-context-vn="không có nghĩa">doesn't</span> <span class="vocab" data-word-en="mean" data-word-vn="có nghĩa" data-pos="verb / động từ" data-def-en="Signify or indicate." data-def-vn="Biểu thị hoặc chỉ ra." data-context-en="mean the employee has failed" data-context-vn="có nghĩa nhân viên đã thất bại">mean</span> <span class="vocab" data-word-en="the" data-word-vn="cái" data-pos="determiner / hạn định từ" data-def-en="Specific." data-def-vn="Cụ thể." data-context-en="the employee" data-context-vn="nhân viên">the</span> <span class="vocab" data-word-en="employee" data-word-vn="nhân viên" data-pos="noun / danh từ" data-def-en="The worker." data-def-vn="Người lao động." data-context-en="the employee has failed" data-context-vn="nhân viên đã thất bại">employee</span> <span class="vocab" data-word-en="has" data-word-vn="đã" data-pos="verb / động từ" data-def-en="Present perfect auxiliary." data-def-vn="Trợ động từ hiện tại hoàn thành." data-context-en="has failed" data-context-vn="đã thất bại">has</span> <span class="vocab" data-word-en="failed" data-word-vn="thất bại" data-pos="verb / động từ" data-def-en="Been unsuccessful; past of fail." data-def-vn="Không thành công; quá khứ của fail." data-context-en="has failed" data-context-vn="đã thất bại">failed</span>. <span class="vocab" data-word-en="Sometimes" data-word-vn="Đôi khi" data-pos="adverb / phó từ" data-def-en="Occasionally." data-def-vn="Thỉnh thoảng." data-context-en="Sometimes, it simply means" data-context-vn="Đôi khi, nó chỉ đơn giản nghĩa là">Sometimes</span>, <span class="vocab" data-word-en="it" data-word-vn="nó" data-pos="pronoun / đại từ" data-def-en="The situation." data-def-vn="Tình huống." data-context-en="it simply means" data-context-vn="nó chỉ đơn giản nghĩa là">it</span> <span class="vocab" data-word-en="simply" data-word-vn="đơn giản" data-pos="adverb / phó từ" data-def-en="Just; merely." data-def-vn="Chỉ; đơn thuần." data-context-en="simply means" data-context-vn="đơn giản nghĩa là">simply</span> <span class="vocab" data-word-en="means" data-word-vn="nghĩa là" data-pos="verb / động từ" data-def-en="Signifies." data-def-vn="Biểu thị." data-context-en="means you're too mature" data-context-vn="nghĩa là bạn quá trưởng thành">means</span> <span class="vocab" data-word-en="you're" data-word-vn="bạn" data-pos="pronoun / đại từ" data-def-en="Contraction of you are." data-def-vn="Dạng rút gọn của you are." data-context-en="you're too mature" data-context-vn="bạn quá trưởng thành">you're</span> <span class="vocab" data-word-en="too" data-word-vn="quá" data-pos="adverb / phó từ" data-def-en="More than is desirable or needed." data-def-vn="Nhiều hơn mong muốn hoặc cần thiết." data-context-en="too mature to play" data-context-vn="quá trưởng thành để chơi">too</span> <span class="vocab" data-word-en="mature" data-word-vn="trưởng thành" data-pos="adjective / tính từ" data-def-en="Fully developed in body or mind; adult-like." data-def-vn="Phát triển đầy đủ về thể chất hoặc tinh thần; giống người lớn." data-context-en="too mature to play on their playground" data-context-vn="quá trưởng thành để chơi trên sân chơi của họ">mature</span> <span class="vocab" data-word-en="to" data-word-vn="để" data-pos="preposition / giới từ" data-def-en="Infinitive." data-def-vn="Nguyên mẫu." data-context-en="to play on their playground" data-context-vn="để chơi trên sân chơi của họ">to</span> <span class="vocab" data-word-en="play" data-word-vn="chơi" data-pos="verb / động từ" data-def-en="Engage in activity for enjoyment; participate in games." data-def-vn="Tham gia hoạt động để vui vẻ; tham gia trò chơi." data-context-en="play on their playground" data-context-vn="chơi trên sân chơi của họ">play</span> <span class="vocab" data-word-en="on" data-word-vn="trên" data-pos="preposition / giới từ" data-def-en="Indicating location on a surface." data-def-vn="Chỉ vị trí trên bề mặt." data-context-en="on their playground" data-context-vn="trên sân chơi của họ">on</span> <span class="vocab" data-word-en="their" data-word-vn="của họ" data-pos="pronoun / đại từ" data-def-en="Belonging to the bad bosses." data-def-vn="Thuộc về các sếp xấu." data-context-en="their playground" data-context-vn="sân chơi của họ">their</span> <span class="vocab" data-word-en="playground" data-word-vn="sân chơi" data-pos="noun / danh từ" data-def-en="An area for children's play; metaphorically, a place for immature behavior." data-def-vn="Khu vực cho trẻ em chơi; ẩn dụ, nơi cho hành vi chưa trưởng thành." data-context-en="their playground" data-context-vn="sân chơi của họ">playground</span>.
+</p>
+    </div>
+            <div class="practice-controls" id="practice-controls">
+                <div class="practice-btn-row">
+                    <button id="start-practice-btn" class="practice-btn primary" disabled>Practice Your New Words</button>
+                    <button id="reset-practice-btn" class="practice-btn" style="display:none;">Practice these words again</button>
+                    <button id="toggle-bank-btn" class="practice-btn" style="display:none;">Hide Word Bank</button>
+                    <button id="exit-practice-btn" class="practice-btn large" style="display:none;">Start Over</button>
+                    <button id="start-srs-btn" class="practice-btn primary" disabled>Standard Review Level</button>
+                    <button id="start-srs-challenge-btn" class="practice-btn primary" disabled style="line-height:1.25;">Genius Level<br><span style="font-weight:normal;font-size:0.78rem;">Show us what you got!</span></button>
+                    <button id="start-cw-btn" class="practice-btn primary" disabled style="line-height:1.25;" title="Need 4 clicked words with 4+ letters each">Crossword<br><span style="font-weight:normal;font-size:0.78rem;">Minimum 4 words</span></button>
+                </div>
+                <div class="cw-hint" id="cw-hint">From words you click in the story (4+ letters each)</div>
+            </div>
+    </div>
+    </div>
+        <div class="back-btn-container">
+        <button type="button" class="back-btn" onclick="history.back()">Exit this Lesson</button>
+    </div>
+</div>
+<div id="popup-card">
+    <h3 id="popup-title">Word</h3>
+    <div id="popup-sub" class="popup-secondary">Translation</div>
+    <div class="popup-audio-row">
+        <button class="popup-audio-btn" onclick="event.stopPropagation(); speakVocabulary(this.closest('#popup-card').dataset.wordVn, 'vi-VN')">🔊 Vietnamese</button>
+        <button class="popup-audio-btn" onclick="event.stopPropagation(); speakVocabularySlow(this.closest('#popup-card').dataset.wordVn, 'vi-VN')">🐢 Slow</button>
+        <button class="popup-audio-btn" onclick="event.stopPropagation(); speakVocabulary(this.closest('#popup-card').dataset.wordEn, 'en-US')">🔊 English</button>
+        <button class="popup-audio-btn" onclick="event.stopPropagation(); speakVocabularySlow(this.closest('#popup-card').dataset.wordEn, 'en-US')">🐢 Slow</button>
+    </div>
+    <div class="browser-note">🔊 Vietnamese audio: Chrome or Edge recommended.</div>
+    <div id="popup-part-of-speech" class="popup-pos"></div>
+    <div id="popup-definition" class="popup-def"></div>
+    <div class="popup-context-label">In the text:</div>
+    <div id="popup-context-text" class="popup-context"></div>
+</div>
+
+
+<div id="cw-overlay">
+    <div class="cw-panel" onclick="event.stopPropagation()">
+        <div class="cw-header">
+            <h3 class="cw-title">Crossword</h3>
+            <button type="button" class="practice-btn" id="cw-close-btn">Close</button>
+        </div>
+        <p class="cw-sub" id="cw-sub">From words you clicked · type one letter per square</p>
+        <div class="cw-toolbar">
+            <button type="button" class="practice-btn" id="cw-toggle-bank-btn">Hide Word Bank</button>
+            <button type="button" class="practice-btn" id="cw-check-btn">Check puzzle</button>
+            <button type="button" class="practice-btn" id="cw-solve-btn">See Solution</button>
+            <button type="button" class="practice-btn" id="cw-new-btn">New layout</button>
+        </div>
+        <div class="cw-bank visible" id="cw-bank">
+            <div class="cw-bank-label">Word Bank</div>
+            <div class="cw-bank-grid" id="cw-bank-grid"></div>
+        </div>
+        <div class="cw-grid-wrap">
+            <div class="cw-grid" id="cw-grid"></div>
+        </div>
+        <div class="cw-status" id="cw-status"></div>
+    </div>
+</div>
+
+<div id="srs-overlay">
+    <div class="srs-card">
+        <button class="srs-close-btn" id="srs-close-btn" title="Close review">✕</button>
+
+        <div id="srs-review-view">
+            <div class="srs-header">
+                <h3>Spaced Repetition Review</h3>
+                <div class="srs-progress-track"><div class="srs-progress-fill" id="srs-progress-fill"></div></div>
+                <div class="srs-progress-label" id="srs-progress-label"></div>
+            </div>
+
+            <div class="srs-direction-label" id="srs-direction-label"></div>
+            <div class="srs-prompt-word" id="srs-prompt-word"></div>
+            <div class="srs-audio-row" id="srs-audio-row"></div>
+
+            <div class="srs-type-area" id="srs-type-area">
+                <input type="text" class="srs-type-input" id="srs-type-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Type answer, then Check or Enter">
+                <div class="srs-type-actions">
+                    <button class="srs-reveal-btn" id="srs-check-btn" type="button" style="width:auto; padding:10px 18px;">Check your answer</button>
+                    <button class="practice-btn" id="srs-giveup-btn" style="display:none;">Show answer</button>
+                </div>
+                <div class="srs-feedback" id="srs-feedback"></div>
+            </div>
+
+            <button class="srs-reveal-btn" id="srs-reveal-btn">Show Answer</button>
+
+            <div class="srs-answer" id="srs-answer">
+                <div class="srs-answer-word" id="srs-answer-word"></div>
+                <div class="srs-pos" id="srs-pos"></div>
+                <div class="srs-def" id="srs-def"></div>
+                <div class="srs-context-label">In the text:</div>
+                <div class="srs-context" id="srs-context"></div>
+
+                <div class="srs-rate-row">
+                    <button class="srs-rate-btn srs-rate-again" data-rating="again">Show More<small>need more practice</small></button>
+                    <button class="srs-rate-btn srs-rate-easy" data-rating="easy">Show Less<small>I know this well</small></button>
+                </div>
+                <div class="srs-feedback" id="srs-advance-hint" style="display:none; margin-top:12px;">Click any blank spot to advance to next word</div>
+            </div>
+        </div>
+
+        <div id="srs-done-view" class="srs-done" style="display:none;">
+            <h3>Session complete! 🎉</h3>
+            <p id="srs-done-summary"></p>
+            <div class="srs-done-actions">
+                <button class="practice-btn primary" id="srs-again-btn">Review Again</button>
+                <button class="practice-btn large" id="srs-back-btn">Back to Reading</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    // ========== STATE ==========
+    let practiceMode = false;
+    let clickedIds = new Set();          // ids of vocab spans the user clicked
+    let orderedBlanks = [];              // array of vocab elements currently blanked (document order)
+    let activeBlankEl = null;            // the blank the user has selected (click any blank)
+    let originalTexts = new Map();       // id -> original innerText
+
+    // ========== SPEECH & AUDIO HELPERS (unchanged) ==========
+    function speakVocabulary(word, lang) {
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = lang;
+        utterance.rate = 1.0;
+        speechSynthesis.speak(utterance);
+    }
+
+    function speakVocabularySlow(word, lang) {
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = lang;
+        utterance.rate = 0.7;
+        speechSynthesis.speak(utterance);
+    }
+
+    function setPlaybackSpeed(speed) {
+        const audio = document.getElementById('audio-player');
+        if (audio) {
+            audio.playbackRate = speed;
+            document.querySelectorAll('.speed-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (parseFloat(btn.dataset.speed) === speed) btn.classList.add('active');
+            });
+        }
+    }
+
+    // ========== UI HELPERS ==========
+    function updateWordCount() {
+        document.getElementById('start-practice-btn').disabled = clickedIds.size === 0;
+        const cwBtn = document.getElementById('start-cw-btn');
+        if (cwBtn) {
+            const n = cwEligibleWords().length;
+            cwBtn.disabled = n < 4;
+            cwBtn.title = n < 4
+                ? 'Need 4 clicked words with 4+ letters each (now have ' + n + ')'
+                : 'Build a crossword from the words you clicked';
+        }
+        const cwHint = document.getElementById('cw-hint');
+        if (cwHint) {
+            const nH = cwEligibleWords().length;
+            if (nH < 4) {
+                cwHint.textContent = 'From words you click in the story — ' + nH + ' of 4 needed';
+                cwHint.classList.remove('ready');
+            } else {
+                cwHint.textContent = 'From words you click in the story — ' + nH + ' available';
+                cwHint.classList.add('ready');
+            }
+        }
+
+        document.getElementById('start-srs-btn').disabled = clickedIds.size === 0;
+        const ch = document.getElementById('start-srs-challenge-btn');
+        if (ch) ch.disabled = clickedIds.size === 0;
+        const cwBtn2 = document.getElementById('start-cw-btn');
+        if (cwBtn2) {
+            const n2 = cwEligibleWords().length;
+            cwBtn2.disabled = n2 < 4;
+            cwBtn2.title = n2 < 4
+                ? 'Need 4 clicked words with 4+ letters each (now have ' + n2 + ')'
+                : 'Build a crossword from the words you clicked';
+        }
+    }
+
+    function updateProgress() {
+        // completion UI removed — blanks simply fill until done
+    }
+
+    // ========== PRACTICE MODE LOGIC ==========
+    function setActiveBlank(el) {
+        document.querySelectorAll('.vocab.active-blank').forEach(n => n.classList.remove('active-blank'));
+        activeBlankEl = null;
+        if (el && el.classList.contains('is-blank')) {
+            el.classList.add('active-blank');
+            activeBlankEl = el;
+        }
+    }
+
+    // Turns a blank into a real text input (used when the word bank is hidden,
+    // so there's nothing to click — the user must type the exact word).
+    function makeBlankTypeable(el) {
+        el.innerHTML = '';
+        el.classList.add('is-blank');
+        el.classList.remove('filled', 'highlight-flash', 'active-blank');
+        el.onclick = null;
+        el.onmouseenter = null;
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'blank-input';
+        input.setAttribute('autocomplete', 'off');
+        input.setAttribute('autocapitalize', 'off');
+        input.setAttribute('autocorrect', 'off');
+        input.setAttribute('spellcheck', 'false');
+        input.addEventListener('click', (e) => e.stopPropagation());
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                checkTypedAnswer(el, input);
+            }
+        });
+        input.addEventListener('blur', () => checkTypedAnswer(el, input));
+        el.appendChild(input);
+    }
+
+    // Case-insensitive + hyphen-insensitive match (shared by story typing
+    // and SRS Level 2 challenge).
+    function normalizeAnswer(s) {
+        // Case, hyphen, and space insensitive: rapid-fire ≈ rapid fire ≈ RapidFire
+        let t = (s || '').trim().toLowerCase().replace(/-/g, '').replace(/\s+/g, '');
+        // Strip trailing -ly so meticulously ≈ meticulous, safely ≈ safe
+        if (t.length > 4 && t.endsWith('ly')) t = t.slice(0, -2);
+        return t;
+    }
+
+    function answersMatch(typed, correct) {
+        return normalizeAnswer(typed) === normalizeAnswer(correct);
+    }
+
+    function checkTypedAnswer(el, input) {
+        if (!el.classList.contains('is-blank')) return; // already filled, ignore
+        const typed = input.value.trim();
+        if (!typed) return;
+        const correct = (el.dataset.wordEn || '').trim();
+        if (answersMatch(typed, correct)) {
+            fillBlank(el, correct);
+        } else {
+            el.classList.remove('wrong-shake');
+            void el.offsetWidth; // restart the animation if triggered again
+            el.classList.add('wrong-shake');
+            setTimeout(() => el.classList.remove('wrong-shake'), 350);
+            input.value = '';
+            input.focus();
+        }
+    }
+
+    // Restores a blank to the original click-to-select behavior (used when the
+    // word bank is shown again).
+    function makeBlankClickable(el) {
+        el.innerHTML = '';
+        el.textContent = '';
+        el.classList.add('is-blank');
+        el.classList.remove('filled', 'highlight-flash', 'active-blank');
+        el.onmouseenter = () => {
+            if (!practiceMode || !el.classList.contains('is-blank')) return;
+            setActiveBlank(el);
+        };
+        el.onclick = (e) => {
+            e.stopPropagation();
+            if (!practiceMode || !el.classList.contains('is-blank')) return;
+            setActiveBlank(el);
+        };
+    }
+
+    function enterPracticeMode() {
+        if (clickedIds.size === 0) return;
+        practiceMode = true;
+
+        // Widen layout + show sidebar
+        document.querySelector('.page-container').classList.add('practice-on');
+
+        // Banner + buttons
+        document.getElementById('mode-banner').classList.add('visible');
+        document.getElementById('start-practice-btn').style.display = 'none';
+        document.getElementById('reset-practice-btn').style.display = 'inline-block';
+        document.getElementById('toggle-bank-btn').style.display = 'inline-block';
+        document.getElementById('exit-practice-btn').style.display = 'inline-block';
+        document.getElementById('word-bank-section').classList.add('visible');
+        document.getElementById('toggle-bank-btn').textContent = 'Hide Word Bank';
+
+        // Collect the clicked spans in document order
+        const allVocab = Array.from(document.querySelectorAll('#story-content .vocab, h1 .vocab, h2 .vocab'));
+        orderedBlanks = allVocab.filter(el => clickedIds.has(el.id));
+
+        // Blank them; activate on hover or click
+        orderedBlanks.forEach(el => {
+            if (!originalTexts.has(el.id)) {
+                originalTexts.set(el.id, el.textContent);
+            }
+            el.textContent = '';
+            el.classList.add('is-blank');
+            el.classList.remove('filled', 'highlight-flash', 'active-blank');
+            el.onmouseenter = () => {
+                if (!practiceMode || !el.classList.contains('is-blank')) return;
+                setActiveBlank(el);
+            };
+            el.onclick = (e) => {
+                e.stopPropagation();
+                if (!practiceMode || !el.classList.contains('is-blank')) return;
+                setActiveBlank(el);
+            };
+        });
+
+        // Build shuffled word bank
+        buildWordBank();
+
+        updateProgress();
+
+        // Select first blank and scroll to it
+        if (orderedBlanks.length > 0) {
+            setActiveBlank(orderedBlanks[0]);
+            setTimeout(() => {
+                orderedBlanks[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 150);
+        }
+    }
+
+    function buildWordBank() {
+        const bank = document.getElementById('bank-words');
+        bank.innerHTML = '';
+
+        // Shuffle a copy of the ordered blanks for the bank display
+        const words = orderedBlanks.map(el => ({
+            id: el.id,
+            wordEn: el.dataset.wordEn,
+            wordVn: el.dataset.wordVn
+        }));
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+        shuffle(words);
+        shuffle(words);
+
+        words.forEach(item => {
+            const btn = document.createElement('div');
+            btn.className = 'bank-word';
+            btn.textContent = item.wordEn;
+            btn.dataset.wordEn = item.wordEn;
+            btn.dataset.targetId = item.id;
+            btn.addEventListener('click', onBankWordClick);
+            bank.appendChild(btn);
+        });
+    }
+
+    function fillBlank(blank, word) {
+        blank.textContent = word;
+        blank.classList.remove('is-blank', 'highlight-flash', 'active-blank');
+        blank.classList.add('filled');
+        blank.onclick = null;
+        blank.onmouseenter = null;
+        if (activeBlankEl === blank) activeBlankEl = null;
+        updateProgress();
+    }
+
+    function onBankWordClick(e) {
+        if (!practiceMode) return;
+        const btn = e.currentTarget;
+        const chosenWord = (btn.dataset.wordEn || '').trim();
+        if (!chosenWord) return;
+
+        // Need an active blank; if none, activate the first remaining one
+        let activeBlank = (activeBlankEl && activeBlankEl.classList.contains('is-blank'))
+            ? activeBlankEl
+            : null;
+        if (!activeBlank) {
+            const remaining = orderedBlanks.filter(el => el.classList.contains('is-blank'));
+            if (remaining.length === 0) return;
+            setActiveBlank(remaining[0]);
+            activeBlank = remaining[0];
+        }
+
+        // Correct for active blank → fill. Wrong word → do nothing.
+        if ((activeBlank.dataset.wordEn || '').trim().toLowerCase() === chosenWord.toLowerCase()) {
+            fillBlank(activeBlank, chosenWord);
+        }
+    }
+
+    function resetPractice() {
+        if (!practiceMode) return;
+        const bankVisible = document.getElementById('word-bank-section').classList.contains('visible');
+        // Re-blank everything that was in the original clicked set, matching
+        // whatever mode the word bank is currently in (shown vs hidden)
+        if (bankVisible) {
+            orderedBlanks.forEach(el => makeBlankClickable(el));
+            buildWordBank();
+        } else {
+            orderedBlanks.forEach(el => makeBlankTypeable(el));
+        }
+        updateProgress();
+        if (orderedBlanks.length > 0) {
+            if (bankVisible) {
+                setActiveBlank(orderedBlanks[0]);
+            } else {
+                const inp = orderedBlanks[0].querySelector('input.blank-input');
+                if (inp) inp.focus();
+            }
+            orderedBlanks[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            activeBlankEl = null;
+        }
+    }
+
+    function exitPracticeMode() {
+        practiceMode = false;
+        document.querySelector('.page-container').classList.remove('practice-on');
+        document.getElementById('mode-banner').classList.remove('visible');
+        document.getElementById('start-practice-btn').style.display = 'inline-block';
+        document.getElementById('reset-practice-btn').style.display = 'none';
+        document.getElementById('toggle-bank-btn').style.display = 'none';
+        document.getElementById('exit-practice-btn').style.display = 'none';
+        document.getElementById('word-bank-section').classList.remove('visible');
+
+        // Restore original text on all previously blanked spans
+        orderedBlanks.forEach(el => {
+            const orig = originalTexts.get(el.id);
+            if (orig !== undefined) {
+                el.textContent = orig;
+            }
+            el.classList.remove('is-blank', 'filled', 'highlight-flash', 'active-blank');
+            el.onclick = null;
+            el.onmouseenter = null;
+        });
+        orderedBlanks = [];
+        activeBlankEl = null;
+
+        // Fresh cycle: clear collected words so next Lock-in uses only
+        // words clicked during the new reading pass
+        clickedIds.clear();
+        originalTexts.clear();
+        document.getElementById('bank-words').innerHTML = '';
+        updateWordCount();
+    }
+
+    // ========== SPACED REPETITION (Section 3) ==========
+    // Session-only, position-based review. Cards you miss resurface a few
+    // cards later in the SAME session; cards you know well drop out of the
+    // queue ("mastered") once you've gotten them right twice in a row.
+    let srsDeck = [];
+    let srsQueue = [];
+    let srsTotal = 0;
+    let srsMasteredCount = 0;
+    let srsCurrentCard = null;
+    let srsCurrentDirection = 'en2vn'; // alternates each card: 'en2vn' or 'vn2en'
+    let srsMode = 'review'; // 'review' (Level 1) or 'challenge' (Level 2 type-in)
+    let srsExpectedAnswer = '';
+
+    function srsBuildDeck() {
+        const allVocab = Array.from(document.querySelectorAll('#story-content .vocab, h1 .vocab, h2 .vocab'));
+        return allVocab
+            .filter(el => clickedIds.has(el.id))
+            .map(el => ({
+                id: el.id,
+                wordEn: el.dataset.wordEn || '',
+                wordVn: el.dataset.wordVn || '',
+                pos: el.dataset.pos || '',
+                defEn: el.dataset.defEn || '',
+                defVn: el.dataset.defVn || '',
+                contextEn: el.dataset.contextEn || el.dataset.wordEn || '',
+                contextVn: el.dataset.contextVn || el.dataset.wordVn || '',
+                streak: 0
+            }));
+    }
+
+    function srsShuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    function srsStartSession(mode) {
+        srsMode = (mode === 'challenge') ? 'challenge' : 'review';
+        srsDeck = srsBuildDeck();
+        if (srsDeck.length === 0) return;
+        srsQueue = srsShuffle(srsDeck);
+        srsTotal = srsDeck.length;
+        srsMasteredCount = 0;
+
+        document.getElementById('srs-done-view').style.display = 'none';
+        document.getElementById('srs-review-view').style.display = 'block';
+        const header = document.querySelector('#srs-review-view .srs-header h3');
+        if (header) {
+            header.textContent = srsMode === 'challenge'
+                ? 'Challenge Review — Type the answer'
+                : 'Spaced Repetition Review';
+        }
+        document.getElementById('srs-overlay').classList.add('visible');
+
+        srsShowNextCard();
+    }
+
+    function srsRenderProgress() {
+        const pct = srsTotal === 0 ? 0 : Math.round((srsMasteredCount / srsTotal) * 100);
+        document.getElementById('srs-progress-fill').style.width = pct + '%';
+        document.getElementById('srs-progress-label').textContent =
+            srsMasteredCount + ' of ' + srsTotal + ' mastered \u00b7 ' + srsQueue.length + ' left in this round';
+    }
+
+    function srsShowNextCard() {
+        if (srsQueue.length === 0) {
+            srsFinishSession();
+            return;
+        }
+        srsCurrentCard = srsQueue.shift();
+        const isEnInput = document.documentElement.lang === 'en';
+
+        // Level 1 (review): random direction. Level 2 (challenge): always
+        // show the OPPOSITE language on the front; user types the study language.
+        if (srsMode === 'challenge') {
+            srsCurrentDirection = isEnInput ? 'vn2en' : 'en2vn';
+        } else {
+            srsCurrentDirection = Math.random() < 0.5 ? 'en2vn' : 'vn2en';
+        }
+
+        const frontWord = srsCurrentDirection === 'en2vn' ? srsCurrentCard.wordEn : srsCurrentCard.wordVn;
+        const backWord = srsCurrentDirection === 'en2vn' ? srsCurrentCard.wordVn : srsCurrentCard.wordEn;
+        srsExpectedAnswer = backWord;
+
+        // No direction label / Listen on either level — prompt word is enough.
+        const frontLangLabel = srsMode === 'challenge'
+            ? 'Type in answer and press Enter'
+            : '';
+
+        document.getElementById('srs-direction-label').textContent = frontLangLabel;
+        document.getElementById('srs-prompt-word').textContent = frontWord;
+
+        const audioRow = document.getElementById('srs-audio-row');
+        audioRow.innerHTML = '';
+
+        document.getElementById('srs-answer-word').textContent = backWord;
+        document.getElementById('srs-answer-word').style.display = '';
+        document.getElementById('srs-pos').textContent = srsCurrentCard.pos;
+        document.getElementById('srs-def').innerHTML = isEnInput
+            ? '<div>' + (srsCurrentCard.defEn || '') + '</div><div class="srs-def-secondary">' + (srsCurrentCard.defVn || '') + '</div>'
+            : '<div>' + (srsCurrentCard.defVn || '') + '</div><div class="srs-def-secondary">' + (srsCurrentCard.defEn || '') + '</div>';
+        document.getElementById('srs-context').textContent =
+            isEnInput ? srsCurrentCard.contextEn : (srsCurrentCard.contextVn || srsCurrentCard.contextEn);
+
+        document.getElementById('srs-answer').classList.remove('visible');
+        document.getElementById('srs-feedback').textContent = '';
+        document.getElementById('srs-feedback').classList.remove('success');
+        document.getElementById('srs-feedback').classList.remove('wrong-feedback');
+        srsChallengeSolved = false;
+        srsAnswerRevealed = false;
+        var advanceHint = document.getElementById("srs-advance-hint");
+        if (advanceHint) advanceHint.style.display = "none";
+
+        const typeArea = document.getElementById('srs-type-area');
+        const revealBtn = document.getElementById('srs-reveal-btn');
+        const typeInput = document.getElementById('srs-type-input');
+
+        if (srsMode === 'challenge') {
+            typeArea.classList.add('visible');
+            revealBtn.style.display = 'none';
+            typeInput.value = '';
+            typeInput.classList.remove('wrong');
+            typeInput.disabled = false;
+            document.getElementById('srs-giveup-btn').style.display = 'inline-block';
+            const chkBtn = document.getElementById('srs-check-btn');
+            if (chkBtn) chkBtn.style.display = 'inline-block';
+            setTimeout(() => typeInput.focus(), 50);
+        } else {
+            typeArea.classList.remove('visible');
+            revealBtn.style.display = 'block';
+        }
+
+        srsRenderProgress();
+    }
+
+    function srsCheckTypedAnswer() {
+        if (srsMode !== 'challenge' || !srsCurrentCard) return;
+        const input = document.getElementById('srs-type-input');
+        const typed = input.value.trim();
+        if (!typed) return;
+        const fb = document.getElementById('srs-feedback');
+        if (answersMatch(typed, srsExpectedAnswer)) {
+            const cheers = ['You got it!', 'Good job!', 'Answer correct!', 'Dynamite!', "You're hot!", 'Perfect!', "You're a genius!"];
+            fb.textContent = cheers[Math.floor(Math.random() * cheers.length)];
+            fb.classList.remove('wrong-feedback');
+            fb.classList.add('success');
+            input.disabled = true;
+            input.classList.remove('wrong');
+            document.getElementById('srs-answer-word').style.display = 'none';
+        document.getElementById('srs-answer').classList.add('visible');
+            document.getElementById('srs-giveup-btn').style.display = 'none';
+            const chk = document.getElementById('srs-check-btn');
+            if (chk) chk.style.display = 'none';
+            srsChallengeSolved = true;
+            srsAnswerRevealed = true;
+            // Put correct answer in top position
+            (function() {
+                const prompt = document.getElementById('srs-prompt-word');
+                const frontWas = prompt.textContent;
+                prompt.textContent = srsExpectedAnswer || '';
+                document.getElementById('srs-direction-label').textContent =
+                    frontWas ? ('was: ' + frontWas) : '';
+            })();
+            var h = document.getElementById('srs-advance-hint');
+            if (h) h.style.display = 'block';
+        } else {
+            const misses = [
+                'Not quite — try again',
+                'Give up?',
+                'Close but no cigar!',
+                "C'mon, you can do better than that!",
+                'Hey, nobody said this would be easy!',
+                'Throw in the towel?'
+            ];
+            fb.textContent = misses[Math.floor(Math.random() * misses.length)];
+            fb.classList.remove('success');
+            fb.classList.add('wrong-feedback');
+            input.classList.remove('wrong');
+            void input.offsetWidth;
+            input.classList.add('wrong');
+            input.value = '';
+            input.focus();
+            setTimeout(() => input.classList.remove('wrong'), 350);
+        }
+    }
+
+    function srsGiveUp() {
+        if (!srsCurrentCard) return;
+        const input = document.getElementById('srs-type-input');
+        if (input) {
+            input.disabled = true;
+            input.value = srsExpectedAnswer;
+        }
+        document.getElementById('srs-feedback').textContent = '';
+        document.getElementById('srs-feedback').classList.remove('success');
+        document.getElementById('srs-answer').classList.add('visible');
+        document.getElementById('srs-giveup-btn').style.display = 'none';
+        const chk2 = document.getElementById('srs-check-btn');
+        if (chk2) chk2.style.display = 'none';
+        // Allow click-anywhere to advance (counts as Again — they needed the answer)
+        srsChallengeSolved = false;
+        srsAnswerRevealed = true;
+        var h = document.getElementById("srs-advance-hint");
+        if (h) h.style.display = "block";
+    }
+
+    function srsRevealAnswer() {
+        // Answer word takes the top (prompt) position — large black type
+        const prompt = document.getElementById('srs-prompt-word');
+        const frontWas = prompt.textContent;
+        prompt.textContent = srsExpectedAnswer || '';
+        document.getElementById('srs-direction-label').textContent =
+            frontWas ? ('was: ' + frontWas) : '';
+        const aw = document.getElementById('srs-answer-word');
+        if (aw) aw.style.display = 'none';
+        document.getElementById('srs-answer').classList.add('visible');
+        document.getElementById('srs-reveal-btn').style.display = 'none';
+        srsAnswerRevealed = true;
+        var h = document.getElementById('srs-advance-hint');
+        if (h) h.style.display = 'block';
+    }
+
+    function srsRateCard(rating) {
+        if (!srsCurrentCard) return;
+        const card = srsCurrentCard;
+
+        // Two-button system:
+        // Show More  → again (reappear soon)
+        // Show Less  → easy  (done for this session)
+        if (rating === 'again' || rating === 'hard') {
+            card.streak = 0;
+            srsQueue.splice(Math.min(3, srsQueue.length), 0, card);
+        } else {
+            // good / easy / anything else → mastered for this session
+            srsMasteredCount++;
+        }
+
+        srsCurrentCard = null;
+        srsShowNextCard();
+    }
+
+    function srsFinishSession() {
+        document.getElementById('srs-review-view').style.display = 'none';
+        document.getElementById('srs-done-view').style.display = 'block';
+        document.getElementById('srs-done-summary').textContent =
+            'You reviewed ' + srsTotal + ' word' + (srsTotal === 1 ? '' : 's') + ' and mastered all of them this round. Nice work!';
+    }
+
+    function srsCloseOverlay() {
+        document.getElementById('srs-overlay').classList.remove('visible');
+    }
+
+    
+    // ========== CROSSWORD ==========
+    let cwShowBank = true;
+    let cwPlacements = []; // {word, row, col, dir, num}
+    let cwRows = 0, cwCols = 0;
+    let cwSolution = {}; // "r,c" -> letter
+
+    function cwEligibleWords() {
+        const isEn = document.documentElement.lang !== 'vi';
+        const seen = new Set();
+        const words = [];
+        document.querySelectorAll('#story-content .vocab, h1 .vocab, h2 .vocab').forEach(el => {
+            if (!clickedIds.has(el.id)) return;
+            let w = (isEn ? el.dataset.wordEn : el.dataset.wordVn) || '';
+            w = w.trim();
+            // single token only (allow hyphen → strip for grid letters)
+            if (/\s/.test(w)) return;
+            const letters = w.replace(/-/g, '');
+            if (letters.length < 4) return;
+            const key = letters.toUpperCase();
+            if (seen.has(key)) return;
+            seen.add(key);
+            words.push({ display: w, letters: key });
+        });
+        return words;
+    }
+
+    function cwTryPlace(grid, rows, cols, word, row, col, dir) {
+        const dr = dir === 'across' ? 0 : 1;
+        const dc = dir === 'across' ? 1 : 0;
+        const L = word.length;
+        if (row < 0 || col < 0 || row + dr * (L - 1) >= rows || col + dc * (L - 1) >= cols) return null;
+        let crosses = 0;
+        for (let i = 0; i < L; i++) {
+            const r = row + dr * i, c = col + dc * i;
+            const cell = grid[r][c];
+            if (cell === null) {
+                // empty — ok, but check neighbors perpendicular aren't letters (loose check)
+            } else if (cell === word[i]) {
+                crosses++;
+            } else {
+                return null; // conflict
+            }
+        }
+        // Prefer at least one cross for non-first words
+        return crosses;
+    }
+
+    function cwBuildGrid(wordList) {
+        // wordList: array of {display, letters}
+        const words = wordList.slice().sort((a, b) => b.letters.length - a.letters.length);
+        if (!words.length) return null;
+
+        const maxLen = Math.max(...words.map(w => w.letters.length));
+        const size = Math.min(22, Math.max(12, maxLen + 4 + Math.floor(words.length / 2)));
+        let best = null;
+
+        for (let attempt = 0; attempt < 40; attempt++) {
+            const order = words.slice();
+            // shuffle slightly after first
+            if (attempt > 0) {
+                for (let i = order.length - 1; i > 0; i--) {
+                    if (Math.random() < 0.5) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [order[i], order[j]] = [order[j], order[i]];
+                    }
+                }
+            }
+            const grid = Array.from({ length: size }, () => Array(size).fill(null));
+            const placements = [];
+            let num = 1;
+
+            // first word centered horizontally
+            const w0 = order[0].letters;
+            let r0 = Math.floor(size / 2);
+            let c0 = Math.floor((size - w0.length) / 2);
+            for (let i = 0; i < w0.length; i++) grid[r0][c0 + i] = w0[i];
+            placements.push({ word: order[0].display, letters: w0, row: r0, col: c0, dir: 'across', num: num++ });
+
+            for (let wi = 1; wi < order.length; wi++) {
+                const letters = order[wi].letters;
+                let candidates = [];
+                for (let i = 0; i < letters.length; i++) {
+                    for (let r = 0; r < size; r++) {
+                        for (let c = 0; c < size; c++) {
+                            if (grid[r][c] !== letters[i]) continue;
+                            // try across with letter i at (r,c)
+                            const ca = c - i;
+                            const xa = cwTryPlace(grid, size, size, letters, r, ca, 'across');
+                            if (xa !== null && (placements.length === 0 || xa > 0)) {
+                                candidates.push({ row: r, col: ca, dir: 'across', crosses: xa });
+                            }
+                            const cr = r - i;
+                            const xd = cwTryPlace(grid, size, size, letters, cr, c, 'down');
+                            if (xd !== null && (placements.length === 0 || xd > 0)) {
+                                candidates.push({ row: cr, col: c, dir: 'down', crosses: xd });
+                            }
+                        }
+                    }
+                }
+                if (!candidates.length) continue;
+                candidates.sort((a, b) => b.crosses - a.crosses);
+                const pick = candidates[Math.floor(Math.random() * Math.min(3, candidates.length))];
+                const dr = pick.dir === 'across' ? 0 : 1;
+                const dc = pick.dir === 'across' ? 1 : 0;
+                for (let i = 0; i < letters.length; i++) {
+                    grid[pick.row + dr * i][pick.col + dc * i] = letters[i];
+                }
+                placements.push({
+                    word: order[wi].display,
+                    letters,
+                    row: pick.row,
+                    col: pick.col,
+                    dir: pick.dir,
+                    num: num++
+                });
+            }
+
+            if (!best || placements.length > best.placements.length) {
+                best = { grid, placements, size };
+            }
+            if (placements.length === order.length) break;
+        }
+
+        if (!best || best.placements.length < 2) return null;
+
+        // Trim empty border
+        let minR = best.size, maxR = 0, minC = best.size, maxC = 0;
+        for (let r = 0; r < best.size; r++) {
+            for (let c = 0; c < best.size; c++) {
+                if (best.grid[r][c] !== null) {
+                    minR = Math.min(minR, r); maxR = Math.max(maxR, r);
+                    minC = Math.min(minC, c); maxC = Math.max(maxC, c);
+                }
+            }
+        }
+        const rows = maxR - minR + 1;
+        const cols = maxC - minC + 1;
+        const trimmed = Array.from({ length: rows }, (_, r) =>
+            Array.from({ length: cols }, (_, c) => best.grid[r + minR][c + minC])
+        );
+        const placements = best.placements.map(p => ({
+            ...p,
+            row: p.row - minR,
+            col: p.col - minC
+        }));
+        // renumber by reading order
+        placements.sort((a, b) => a.row - b.row || a.col - b.col);
+        placements.forEach((p, i) => { p.num = i + 1; });
+
+        return { grid: trimmed, placements, rows, cols };
+    }
+
+    function cwRender(result) {
+        cwPlacements = result.placements;
+        cwRows = result.rows;
+        cwCols = result.cols;
+        cwSolution = {};
+        for (let r = 0; r < result.rows; r++) {
+            for (let c = 0; c < result.cols; c++) {
+                if (result.grid[r][c] !== null) cwSolution[r + ',' + c] = result.grid[r][c];
+            }
+        }
+
+        const gridEl = document.getElementById('cw-grid');
+        gridEl.style.gridTemplateColumns = 'repeat(' + result.cols + ', 28px)';
+        gridEl.style.gap = '0';
+        gridEl.style.columnGap = '0';
+        gridEl.style.rowGap = '0';
+        gridEl.innerHTML = '';
+
+        // number map
+        const numAt = {};
+        result.placements.forEach(p => {
+            const k = p.row + ',' + p.col;
+            if (!numAt[k] || p.num < numAt[k]) numAt[k] = p.num;
+        });
+
+        for (let r = 0; r < result.rows; r++) {
+            for (let c = 0; c < result.cols; c++) {
+                const cell = document.createElement('div');
+                const letter = result.grid[r][c];
+                if (letter === null) {
+                    cell.className = 'cw-cell block';
+                } else {
+                    cell.className = 'cw-cell letter';
+                    const key = r + ',' + c;
+                    if (numAt[key]) {
+                        const n = document.createElement('span');
+                        n.className = 'cw-num';
+                        n.textContent = numAt[key];
+                        cell.appendChild(n);
+                    }
+                    const inp = document.createElement('input');
+                    inp.type = 'text';
+                    inp.maxLength = 1;
+                    inp.autocomplete = 'off';
+                    inp.autocapitalize = 'characters';
+                    inp.dataset.r = r;
+                    inp.dataset.c = c;
+                    inp.addEventListener('focus', (e) => {
+                        const r = +e.target.dataset.r, c = +e.target.dataset.c;
+                        cwSetDirFromClick(r, c);
+                        cwHighlightWordAt(r, c);
+                    });
+                    inp.addEventListener('input', (e) => {
+                        let v = (e.target.value || '').slice(-1).toUpperCase();
+                        v = v.replace(/[^A-Za-zÀ-ỹĂăÂâÊêÔôƠơƯưĐđ]/g, '');
+                        e.target.value = v;
+                        e.target.parentElement.classList.remove('correct', 'wrong-flash');
+                        if (v) {
+                            const next = cwNextCell(+e.target.dataset.r, +e.target.dataset.c);
+                            if (next) next.focus();
+                        }
+                    });
+                    inp.addEventListener('keydown', (e) => {
+                        const r = +e.target.dataset.r, c = +e.target.dataset.c;
+                        if (e.key === 'ArrowRight') { cwDir = 'across'; const n = cwCellInput(r, c + 1); if (n) { n.focus(); e.preventDefault(); } }
+                        else if (e.key === 'ArrowLeft') { cwDir = 'across'; const n = cwCellInput(r, c - 1); if (n) { n.focus(); e.preventDefault(); } }
+                        else if (e.key === 'ArrowDown') { cwDir = 'down'; const n = cwCellInput(r + 1, c); if (n) { n.focus(); e.preventDefault(); } }
+                        else if (e.key === 'ArrowUp') { cwDir = 'down'; const n = cwCellInput(r - 1, c); if (n) { n.focus(); e.preventDefault(); } }
+                        else if (e.key === 'Backspace' && !e.target.value) {
+                            const prev = cwPrevCell(r, c);
+                            if (prev) { prev.focus(); e.preventDefault(); }
+                        }
+                    });
+                    cell.appendChild(inp);
+                }
+                gridEl.appendChild(cell);
+            }
+        }
+
+        // bank
+        const bank = document.getElementById('cw-bank-grid');
+        bank.innerHTML = '';
+        const shuffled = result.placements.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        shuffled.forEach(p => {
+            const d = document.createElement('div');
+            d.className = 'cw-bank-word';
+            d.textContent = p.word;
+            d.dataset.letters = p.letters;
+            bank.appendChild(d);
+        });
+
+        document.getElementById('cw-status').textContent =
+            'Placed ' + result.placements.length + ' words · fill every square';
+        document.getElementById('cw-status').className = 'cw-status';
+        cwApplyBankVisibility();
+    }
+
+    // Track typing direction so junctions continue the same way
+    let cwDir = 'across'; // 'across' | 'down'
+
+    function cwCellInput(r, c) {
+        return document.querySelector('.cw-cell.letter input[data-r="'+r+'"][data-c="'+c+'"]');
+    }
+    function cwNextCell(r, c) {
+        if (cwDir === 'down') {
+            const down = cwCellInput(r + 1, c);
+            if (down) return down;
+            const right = cwCellInput(r, c + 1);
+            if (right) { cwDir = 'across'; return right; }
+        } else {
+            const right = cwCellInput(r, c + 1);
+            if (right) return right;
+            const down = cwCellInput(r + 1, c);
+            if (down) { cwDir = 'down'; return down; }
+        }
+        return null;
+    }
+    function cwPrevCell(r, c) {
+        if (cwDir === 'down') {
+            const up = cwCellInput(r - 1, c);
+            if (up) return up;
+            const left = cwCellInput(r, c - 1);
+            if (left) { cwDir = 'across'; return left; }
+        } else {
+            const left = cwCellInput(r, c - 1);
+            if (left) return left;
+            const up = cwCellInput(r - 1, c);
+            if (up) { cwDir = 'down'; return up; }
+        }
+        return null;
+    }
+
+    function cwClearActiveWord() {
+        document.querySelectorAll('.cw-cell.cw-active-word').forEach(el => el.classList.remove('cw-active-word'));
+    }
+    function cwHighlightWordAt(r, c) {
+        cwClearActiveWord();
+        // Find placement(s) covering this cell in current direction; prefer cwDir
+        const covering = cwPlacements.filter(p => {
+            const dr = p.dir === 'across' ? 0 : 1;
+            const dc = p.dir === 'across' ? 1 : 0;
+            for (let i = 0; i < p.letters.length; i++) {
+                if (p.row + dr * i === r && p.col + dc * i === c) return true;
+            }
+            return false;
+        });
+        let place = covering.find(p => p.dir === cwDir) || covering[0];
+        if (!place) return;
+        cwDir = place.dir;
+        const dr = place.dir === 'across' ? 0 : 1;
+        const dc = place.dir === 'across' ? 1 : 0;
+        for (let i = 0; i < place.letters.length; i++) {
+            const rr = place.row + dr * i, cc = place.col + dc * i;
+            const inp = cwCellInput(rr, cc);
+            if (inp) inp.parentElement.classList.add('cw-active-word');
+        }
+    }
+
+    function cwSetDirFromClick(r, c) {
+        // If this cell is the start of a placed word, adopt that word's direction.
+        const starts = cwPlacements.filter(p => p.row === r && p.col === c);
+        if (starts.length === 1) {
+            cwDir = starts[0].dir;
+            return;
+        }
+        if (starts.length > 1) {
+            // both across & down start here — keep current dir
+            return;
+        }
+        // Mid-word: only one axis may continue
+        const hasAcross = !!(cwCellInput(r, c - 1) || cwCellInput(r, c + 1));
+        const hasDown = !!(cwCellInput(r - 1, c) || cwCellInput(r + 1, c));
+        if (hasAcross && !hasDown) cwDir = 'across';
+        else if (hasDown && !hasAcross) cwDir = 'down';
+        // if both (junction), keep current cwDir so progress continues straight
+    }
+
+    function cwApplyBankVisibility() {
+        const bank = document.getElementById('cw-bank');
+        const btn = document.getElementById('cw-toggle-bank-btn');
+        if (cwShowBank) {
+            bank.classList.add('visible');
+            btn.textContent = 'Hide Word Bank';
+        } else {
+            bank.classList.remove('visible');
+            btn.textContent = 'Show Word Bank';
+        }
+    }
+
+    function cwOpen() {
+        const words = cwEligibleWords();
+        if (words.length < 4) {
+            alert('Need at least 4 clicked words with 4+ letters each to build a crossword.');
+            return;
+        }
+        // Cap at 15 for density
+        let list = words.slice();
+        if (list.length > 15) {
+            // shuffle and take 15
+            for (let i = list.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [list[i], list[j]] = [list[j], list[i]];
+            }
+            list = list.slice(0, 15);
+        }
+        const result = cwBuildGrid(list);
+        if (!result) {
+            alert('Could not build a crossword from those words. Click a few more, or try again.');
+            return;
+        }
+        cwRender(result);
+        document.getElementById('cw-sub').textContent =
+            'From words you clicked · ' + result.placements.length + ' words in the puzzle';
+        document.getElementById('cw-overlay').classList.add('visible');
+    }
+
+    function cwClose() {
+        cwClearActiveWord();
+        document.getElementById('cw-overlay').classList.remove('visible');
+    }
+
+    function cwCheck() {
+        let total = 0, ok = 0;
+        document.querySelectorAll('.cw-cell.letter input').forEach(inp => {
+            total++;
+            const key = inp.dataset.r + ',' + inp.dataset.c;
+            const want = cwSolution[key];
+            const got = (inp.value || '').toUpperCase();
+            inp.parentElement.classList.remove('correct', 'wrong-flash');
+            if (got && got === want) {
+                ok++;
+                inp.parentElement.classList.add('correct');
+            } else if (got) {
+                inp.parentElement.classList.add('wrong-flash');
+            }
+        });
+        const st = document.getElementById('cw-status');
+        if (ok === total && total > 0) {
+            st.textContent = "You got it! Crossword complete.";
+            st.className = 'cw-status success';
+            // mark bank used
+            document.querySelectorAll('.cw-bank-word').forEach(w => w.classList.add('used'));
+        } else {
+            st.textContent = ok + ' / ' + total + ' letters correct — keep going';
+            st.className = 'cw-status bad';
+        }
+    }
+
+
+    function cwShowSolution() {
+        document.querySelectorAll('.cw-cell.letter input').forEach(inp => {
+            const key = inp.dataset.r + ',' + inp.dataset.c;
+            const want = cwSolution[key];
+            if (want) {
+                inp.value = want;
+                inp.parentElement.classList.remove('wrong-flash');
+                inp.parentElement.classList.add('correct');
+            }
+        });
+        document.querySelectorAll('.cw-bank-word').forEach(w => w.classList.add('used'));
+        const st = document.getElementById('cw-status');
+        st.textContent = 'Solution shown — try New layout for another puzzle';
+        st.className = 'cw-status success';
+    }
+
+    function cwNewLayout() {
+        cwOpen();
+    }
+
+    // ========== INITIALIZATION ==========
+    document.addEventListener('DOMContentLoaded', () => {
+        const popup = document.getElementById('popup-card');
+
+        // Assign stable ids and wire click handlers
+        document.querySelectorAll('#story-content .vocab, h1 .vocab, h2 .vocab').forEach((el, index) => {
+            if (!el.id) el.id = 'vocab-' + index;
+
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+
+                // In practice mode we ignore clicks on vocab (they are blanks or filled)
+                if (practiceMode) return;
+
+                // Track this word for the word bank
+                if (!clickedIds.has(el.id)) {
+                    clickedIds.add(el.id);
+                    updateWordCount();
+                }
+
+                // Show / toggle popup (existing behaviour)
+                if (popup.style.display === 'block' && popup.dataset.activeId === el.id) {
+                    popup.style.display = 'none';
+                    return;
+                }
+
+                popup.dataset.activeId = el.id;
+                popup.dataset.wordEn = el.dataset.wordEn || '';
+                popup.dataset.wordVn = el.dataset.wordVn || '';
+
+                document.getElementById('popup-title').innerText = el.dataset.wordVn || '';
+                document.getElementById('popup-sub').innerText = el.dataset.wordEn || '';
+                document.getElementById('popup-part-of-speech').innerText = el.dataset.pos || '';
+                
+                const hr = '<br><hr style="border:0; border-top:1px dashed #7a4e1a; margin:8px 0;">';
+                const isEnInput = document.documentElement.lang === 'en';
+                document.getElementById('popup-definition').innerHTML = isEnInput
+                    ? (el.dataset.defVn || '') + hr + (el.dataset.defEn || '')
+                    : (el.dataset.defEn || '') + hr + (el.dataset.defVn || '');
+                
+                document.getElementById('popup-context-text').innerText = el.dataset.contextEn || el.dataset.wordEn || '';
+
+                popup.style.display = 'block';
+            });
+        });
+
+        // Close popup on outside click
+        document.addEventListener('click', (e) => {
+            if (popup.style.display === 'block' && !popup.contains(e.target)) {
+                popup.style.display = 'none';
+            }
+        });
+
+        popup.addEventListener('click', (e) => {
+            if (e.target === popup || e.target.tagName !== 'BUTTON') {
+                popup.style.display = 'none';
+            }
+        });
+
+        // Practice control buttons
+        // Practice control buttons
+        function toggleWordBank() {
+            const bank = document.getElementById('word-bank-section');
+            const btn = document.getElementById('toggle-bank-btn');
+            if (bank.classList.contains('visible')) {
+                // Hide bank + re-blank the story as typeable inputs for a
+                // real memory challenge (nothing to click anymore)
+                bank.classList.remove('visible');
+                btn.textContent = 'Show Word Bank';
+                if (practiceMode && orderedBlanks.length > 0) {
+                    orderedBlanks.forEach(el => makeBlankTypeable(el));
+                    const firstBlank = orderedBlanks[0];
+                    if (firstBlank) {
+                        firstBlank.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        const inp = firstBlank.querySelector('input.blank-input');
+                        if (inp) inp.focus();
+                    }
+                    updateProgress();
+                }
+            } else {
+                bank.classList.add('visible');
+                btn.textContent = 'Hide Word Bank';
+                // Fresh round again, same as the hide direction: re-blank
+                // everything back to click-to-select and rebuild the bank,
+                // rather than leaving previously-typed answers in place.
+                if (practiceMode && orderedBlanks.length > 0) {
+                    orderedBlanks.forEach(el => makeBlankClickable(el));
+                    buildWordBank();
+                    setActiveBlank(orderedBlanks[0]);
+                    orderedBlanks[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    updateProgress();
+                }
+            }
+        }
+
+        document.getElementById('start-practice-btn').addEventListener('click', enterPracticeMode);
+        document.getElementById('reset-practice-btn').addEventListener('click', resetPractice);
+        document.getElementById('toggle-bank-btn').addEventListener('click', toggleWordBank);
+        document.getElementById('exit-practice-btn').addEventListener('click', exitPracticeMode);
+
+        // Spaced Repetition controls
+        document.getElementById('start-srs-btn').addEventListener('click', () => srsStartSession('review'));
+        document.getElementById('start-srs-challenge-btn').addEventListener('click', () => srsStartSession('challenge'));
+        document.getElementById('srs-close-btn').addEventListener('click', srsCloseOverlay);
+        document.getElementById('srs-reveal-btn').addEventListener('click', srsRevealAnswer);
+        document.getElementById('srs-check-btn').addEventListener('click', srsCheckTypedAnswer);
+        const typeAreaEl = document.getElementById('srs-type-area');
+        if (typeAreaEl) {
+            typeAreaEl.addEventListener('click', (e) => e.stopPropagation());
+            typeAreaEl.addEventListener('touchend', (e) => e.stopPropagation());
+        }
+        // srs-type-area-stop
+
+        document.getElementById('srs-giveup-btn').addEventListener('click', srsGiveUp);
+        const srsTypeInput = document.getElementById('srs-type-input');
+        const submitTyped = (e) => {
+            if (e) e.preventDefault();
+            srsCheckTypedAnswer();
+        };
+        srsTypeInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') submitTyped(e);
+        });
+        // Mobile keyboards often only fire keyup / change for the Done key
+        srsTypeInput.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') submitTyped(e);
+        });
+        document.getElementById('srs-again-btn').addEventListener('click', () => srsStartSession(srsMode));
+        document.getElementById('srs-back-btn').addEventListener('click', srsCloseOverlay);
+        document.querySelectorAll('.srs-rate-btn').forEach(btn => {
+            btn.addEventListener('click', () => srsRateCard(btn.dataset.rating));
+        });
+        // Click anywhere in the review card that isn't a button dismisses it
+        // (mirrors the vocab popup's behavior) — no button clicks close it,
+        // since those (Show Answer, ratings, audio) have their own actions.
+        // Backdrop closes session. Once an answer is showing (Level 1 reveal,
+        // Level 2 correct, or Show answer), click anywhere on the card (not a
+        // rating button / input) advances — no need to hunt for the X.
+        document.getElementById('srs-overlay').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('srs-overlay')) {
+                srsCloseOverlay();
+                return;
+            }
+            // Never advance from a tap while the type-in field is active (mobile
+            // keyboard dismiss often hits the card behind the keyboard).
+            const typeInput = document.getElementById('srs-type-input');
+            if (typeInput && document.activeElement === typeInput) return;
+            if (e.target.closest('#srs-type-area')) return;
+            if (srsAnswerRevealed && !e.target.closest('button') && !e.target.closest('input')) {
+                const rating = (srsChallengeSolved || srsMode === 'review') ? 'easy' : 'again';
+                srsAnswerRevealed = false;
+                srsChallengeSolved = false;
+                srsRateCard(rating);
+            }
+        });
+
+        const cwStart = document.getElementById('start-cw-btn');
+        if (cwStart) cwStart.addEventListener('click', cwOpen);
+        const cwCloseBtn = document.getElementById('cw-close-btn');
+        if (cwCloseBtn) cwCloseBtn.addEventListener('click', cwClose);
+        const cwCheckBtn = document.getElementById('cw-check-btn');
+        if (cwCheckBtn) cwCheckBtn.addEventListener('click', cwCheck);
+        const cwSolveBtn = document.getElementById('cw-solve-btn');
+        if (cwSolveBtn) cwSolveBtn.addEventListener('click', cwShowSolution);
+        const cwNewBtn = document.getElementById('cw-new-btn');
+        if (cwNewBtn) cwNewBtn.addEventListener('click', cwNewLayout);
+        const cwToggleBank = document.getElementById('cw-toggle-bank-btn');
+        if (cwToggleBank) cwToggleBank.addEventListener('click', () => {
+            cwShowBank = !cwShowBank;
+            cwApplyBankVisibility();
+        });
+        const cwOverlay = document.getElementById('cw-overlay');
+        if (cwOverlay) cwOverlay.addEventListener('click', (e) => {
+            if (e.target === cwOverlay) cwClose();
+        });
+
+
+        updateWordCount();
+    });
+
+</script>
+</body>
+</html>
